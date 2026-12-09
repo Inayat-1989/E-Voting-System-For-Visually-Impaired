@@ -25,14 +25,14 @@
 
 | Sprint | Goal | Status |
 |---|---|---|
-| **Sprint 0** | Phase 1 `/grill-me` sign-off (`ADR-011`..`021`) + living docs + Jira (`F2`)/Slack sync | `DONE` (ADRs locked; live Jira `F2` audited & sync plan ready) |
+| **Sprint 0** | Phase 1 `/grill-me` sign-off (`ADR-011`..`022`) + living docs + Jira (`F2`)/Slack sync | `DONE` (ADRs locked; live Jira `F2` audited & synced) |
 | **Sprint 1** | Phase 2 Foundation (PostgreSQL, Docker Compose + Mailpit, split settings, DRF, pytest, Ruff, CI) + `core` (`AuditTrackedModel`), `audit`, `accounts` user, React TS starter | `DONE` (Migrations, Ruff, Pytest on PG16, Vite build & Docker stack verified) |
 | **Sprint 2** | `accounts` (4 roles, 3-layer Auth: Password + Email OTP + PIN, session revocation, immutability guardrails) | `TO DO` *(Next Active Sprint)* |
 | **Sprint 3** | `constituencies`, `elections` (lifecycle + strict NA/PA reconciliation + DB constraints), `candidates` (bilingual TTS metadata), `polling` (`PollingStationSerialRange`) | `TO DO` |
 | **Sprint 4** | `voters` (`NadraCitizen`, per-election `Voter`, WebAuthn on `NadraCitizen` + dual login, timed session middleware) | `TO DO` |
 | **Sprint 5** | `imports` (`.csv`-only upload, permanent local path+SHA256 storage, error report UI, safe `NadraCitizen` re-upload/deceased handling) | `TO DO` |
 | **Sprint 6** | `cryptography`, `ballots`, `voting`, `results` (RSA blind signatures, NA/PA voting, tallies, reconciliation) + **Parallel AI Backend (`ai_assistant`: Bilingual STT/TTS, 3-Tier Constrained Brain, Scoped Chatbot)** | `TO DO` |
-| **Sprint 7** | Frontend Web UI (Admin Portal + Headphone-Guided Accessible Voting Booth with Bilingual Voice/Wake-Word Chatbot + RSA Blinding) + E2E Defense Dry-Run | `TO DO` |
+| **Sprint 7** | Frontend Web UI (Admin Portal + Headphone-Guided Accessible Voting Booth with Bilingual Voice/Wake-Word Chatbot + Tactile Corner/Standard-Keyboard Navigation `ADR-022` + RSA Blinding) + E2E Defense Dry-Run | `TO DO` |
 | **Sprint 8+** | Deferred: Non-disabled general voter support (`US-016`) + optional enhancements | `DEFERRED` |
 
 ---
@@ -113,14 +113,15 @@
 | `AI-4` | `US-014`, `US-015` | Implement optional local `POST /api/v1/ai/stt/` (`faster-whisper` int8) & `POST /api/v1/ai/tts/` (Piper) + `GET /api/v1/ai/health/` | AI & Voice Agent (Salar Khan) | `TO DO` |
 | `AI-5` | `US-014`..`US-017` | Write pytest AI safety suite: bilingual number/CNIC parsing, low-confidence clarify fallback, partisan refusal, zero DB persistence on ballot turns | QA Agent | `TO DO` |
 
-### Sprint 7 — Frontend UI, Voice Booth & FYP Defense Dry-Run (`EVOT-70` .. `EVOT-74`)
+### Sprint 7 — Frontend UI, Voice/Tactile Booth & FYP Defense Dry-Run (`EVOT-70` .. `EVOT-75`)
 | Key | Linked Story | Task Summary | Owner Role | Status |
 |---|---|---|---|---|
 | `EVOT-70` | `US-001`..`US-006` | Build Admin Portal UI (3-layer login + Mailpit OTP check, dashboard, CSV upload + error table, citizen/voter/election explorer, results) | Frontend Agent | `TO DO` |
 | `EVOT-71` | `US-009`..`US-012` | Build Guided Pre-Voting Screen + WebAuthn Fingerprint Scanner UI (Fingerprint-first & CNIC-first) | Frontend Agent | `TO DO` |
-| `EVOT-72` | `US-012`, `US-014`, `US-015` | Build Headphone Accessible Voting Booth (bilingual Web Speech/Piper TTS numbered options, STT + AI Brain routing, mandatory read-back confirm, client-side RSA blinding, NA/PA ballots, timer) | Frontend + AI Voice Agent | `TO DO` |
+| `EVOT-72` | `US-012`, `US-014`, `US-015`, `US-018` | Build Headphone Accessible Voting Booth (bilingual Web Speech/Piper TTS numbered options, STT + AI Brain routing, tactile standard-keyboard & 5-zone corner/center buttons, mandatory read-back confirm, client-side RSA blinding, NA/PA ballots, timer) | Frontend + AI Voice Agent | `TO DO` |
 | `EVOT-74` | `US-017` | Wire Always-On Wake-Word (`"hey"` / `"chatbot"` / `"madad"` + `F1`) Voice Chatbot Drawer across voter screens | Frontend + AI Voice Agent | `TO DO` |
-| `EVOT-73` | ALL | Full Defense Dry-Run QA: seed CSVs -> enroll 3 fingerprints -> bilingual voice NA/PA votes via headphones -> verify DB anonymity & zero AI ballot logs -> verify tallies | QA Agent | `TO DO` |
+| `EVOT-75` | `US-018` | Build `useTactileBoothNavigation` hook & oversized corner/center accessible button layout (`Space`/`Enter` center approve, `Esc` top-left back, `Backspace`/top-right forward, bottom-right arrow scroll, `R` repeat) with live bilingual TTS focus narration | Frontend Agent | `TO DO` |
+| `EVOT-73` | ALL | Full Defense Dry-Run QA: seed CSVs -> enroll 3 fingerprints -> cast bilingual voice AND tactile-button NA/PA votes via headphones -> verify DB anonymity & zero AI ballot logs -> verify tallies | QA Agent | `TO DO` |
 
 ### Sprint 8+ — Deferred Stretch Goals (`EVOT-82`)
 | Key | Linked Story | Task Summary | Owner Role | Status |
@@ -138,6 +139,7 @@
    - Can a `is_deceased = True` or `is_disabled = False` citizen log in? -> Must be **BLOCKED**.
    - Does `ai_assistant` persist ballot-selection transcripts or link voter identity to option numbers? -> Must be **NO** (`ADR-012` / `ADR-021`).
    - Does the AI Chatbot refuse partisan questions (*"Who should I vote for?"*) and never invent out-of-context actions? -> Must be **YES**.
+   - Can a blind voter navigate, scroll candidates with headphone TTS read-back, go back/forward, and cast NA+PA ballots using **only standard laptop corner/center buttons** (`ADR-022`) with zero specialized Braille hardware? -> Must be **YES**.
 2. **Database & Reconciliation Check**:
    - Migrations apply cleanly on fresh PostgreSQL.
    - `created_by`/`updated_by` populated on admin-managed records.

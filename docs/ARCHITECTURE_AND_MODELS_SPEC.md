@@ -1,6 +1,6 @@
 # Architecture, Database Schema, Components & C4 Diagrams
 
-> Living technical specification reflecting all **locked** architectural decisions (`ADR-011`..`ADR-021`) and baseline architecture.
+> Living technical specification reflecting all **locked** architectural decisions (`ADR-011`..`ADR-022`) and baseline architecture.
 
 ---
 
@@ -9,7 +9,7 @@
 | Layer | Choice | Purpose |
 |---|---|---|
 | **Backend Framework** | Python 3.13 / Django 6.x / Django REST Framework | Modular monolith REST API (`/api/v1/`) |
-| **Frontend & Voice UI** | React 19 + Vite + TypeScript + Browser Web Speech API | Admin Portal + Headphone-Guided Accessible Voting Booth + Wake-Word Chatbot |
+| **Frontend & Voice UI** | React 19 + Vite + TypeScript + Browser Web Speech API | Admin Portal + Headphone-Guided Accessible Voting Booth + Tactile Corner/Standard-Keyboard Navigation (`ADR-022`) + Wake-Word Chatbot |
 | **AI Brain & Voice (ADR-021)** | Pluggable `ai_assistant` app: Deterministic Fast-Path + Ollama (`qwen2.5:1.5b/3b`) / Gemini Flash + `faster-whisper` / Web Speech STT + Web Speech / Piper TTS | Seamless bilingual English + Urdu constrained intent routing, numbered voice voting, and scoped voice assistant (1-line `.env` provider swap) |
 | **Database** | PostgreSQL 16+ (`psycopg`) | ACID transactions, exclusion/unique constraints, row locks (`SELECT FOR UPDATE`) |
 | **Biometrics** | WebAuthn / FIDO2 (`py_webauthn`) | Laptop fingerprint sensor enrollment & discoverable/targeted verification |
@@ -227,3 +227,7 @@ erDiagram
       - `POST /api/v1/ai/stt/` — Optional server-side bilingual STT endpoint (`STT_PROVIDER=faster_whisper`, offline backup to Browser Web Speech API).
       - `POST /api/v1/ai/tts/` — Optional server-side neural TTS endpoint (`TTS_PROVIDER=piper`, enhancement to Browser Web Speech API).
       - `GET /api/v1/ai/health/` — Reports active AI provider configuration (`ollama`/`gemini`, `web_speech`/`faster_whisper`, `web_speech`/`piper`) and readiness.
+12. **Tactile Standard-Keyboard & Corner-Button Navigation Contract (`ADR-022`)**:
+    - Frontend implements a centralized configurable `TACTILE_KEYMAP` + global `useTactileBoothNavigation` hook + high-contrast 5-zone corner/center layout mapped to ordinary laptop keys (default: `Space`/`Enter` = Big Center Approve/Confirm, `Esc` = Top-Left Back/Cancel, `Backspace`/Top-Right = Forward/Next, `ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight` at Bottom-Right = Scroll/Cycle options, `R` = Repeat TTS, `F1` = Voice Chatbot, `1`–`9` = Direct option).
+    - Backend ballot, pre-voting guidance, and `ai_assistant/context/screen_policies.json` responses include structured bilingual `navigation_hints` (`[{ action, key_zone, tts_prompt_en, tts_prompt_ur }]`) so headphone TTS automatically instructs blind voters which physical corner/center button to press on every screen without needing a specialized Braille keyboard.
+    - Supports 100% silent button-only voting, voice-only voting, or seamless mixed mode on every voter screen.

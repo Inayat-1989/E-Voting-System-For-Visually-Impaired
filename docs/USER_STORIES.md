@@ -169,6 +169,16 @@
   2. `POST /api/v1/ai/assistant/` answers strictly from curated `voting_rules.json` + safe read-only context (voting steps, session time remaining, candidate info) in English or Urdu.
   3. Strictly refuses partisan or out-of-scope questions (*"Who should I vote for?"*) with an approved neutral message.
 
+### US-018: Tactile Standard-Keyboard & Corner-Button Navigation (No Specialized Hardware — `ADR-022`)
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Completely Blind Voter`
+- **Story**: As a blind voter using a standard laptop or PC without a specialized Braille keyboard, I want TTS instructions to guide me using easily felt corner and center buttons (e.g., big center button to approve/confirm, top-left corner to go back, top-right corner to go forward, bottom-right corner arrows to scroll through candidates) so that I can independently navigate, select the right candidate, and cast my ballot silently or alongside voice commands.
+- **Acceptance Criteria**:
+  1. Centralized configurable `TACTILE_KEYMAP` & matching 5-zone corner/center UI layout maps ordinary standard-keyboard landmarks consistently on every voter screen (default: **Big Center `Space`/`Enter`** = Approve/Confirm, **Top-Left `Esc`** = Back/Cancel, **Top-Right `Backspace`/Next** = Forward/Next, **Bottom-Right `Arrow` keys** = Scroll/Cycle options, **`R`** = Repeat TTS, **`F1`** = Chatbot, **`1`–`9`** = Direct option select) and allows easy remapping for the defense laptop.
+  2. Moving focus through candidate options with the bottom-right scroll keys immediately speaks the focused candidate's option number, name, party, and symbol through headphones in English or Urdu.
+  3. Pressing the big center button selects/approves the focused option and triggers mandatory spoken read-back confirmation (*"You selected Option N... Press the big button in the middle to confirm, or top-left to go back"*) before RSA unblinding and anonymous ballot submission.
+  4. A blind voter can complete the entire guided pre-voting -> NA ballot -> PA ballot -> receipt flow using **buttons alone** (100% silent mode), **voice alone**, or **mixed voice + buttons**.
+  5. All voter API responses and `screen_policies.json` include matching bilingual tactile `navigation_hints` so voice and button controls stay 100% synchronized.
+
 ---
 
 ## Epic 7: Deferred Backlog (`EPIC-DEFERRED` — Post-MVP)

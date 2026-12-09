@@ -1,12 +1,13 @@
 flowchart LR
-    subgraph Client["Client Browser (Laptop / Kiosk)"]
-        VoterUI["Accessible Voting Booth UI<br/>(React+TS, WebAuthn, RSA Blinding, Web Speech API)"]
+    subgraph Client["Client Browser (Laptop / Kiosk — Standard Keyboard + Headphones)"]
+        VoterUI["Accessible Voting Booth UI<br/>(React+TS, WebAuthn, RSA Blinding, Web Speech EN/UR TTS+STT,<br/>5-Zone Corner/Center Tactile Keys, Wake-Word Chatbot)"]
         AdminUI["Admin Portal UI<br/>(3-Layer Login, CSV Errors, Data Explorer, Results)"]
         WebAuthnAPI["Browser WebAuthn API<br/>(Hardware Fingerprint Sensor)"]
     end
 
     subgraph Backend["Docker Compose Local Network (100% Local Laptop)"]
-        DRF["Django 6 + DRF Modular Monolith<br/>(REST API + TimedVoterSessionMiddleware)"]
+        DRF["Django 6 + DRF Modular Monolith<br/>(REST API + TimedVoterSessionMiddleware + ai_assistant)"]
+        AIProvider["Swappable AI Brain Provider<br/>(Local Ollama qwen2.5 / Optional Gemini Flash via .env)"]
         PG[("PostgreSQL 16<br/>(Authoritative State, Constraints, Audit Fields)")]
         Redis[("Redis 7<br/>(Cache, Challenge TTL, Celery Broker)")]
         Celery["Celery Worker<br/>(Async CSV Validation / Promotion / OTP)"]
@@ -15,8 +16,9 @@ flowchart LR
     end
 
     VoterUI <-->|"WebAuthn Challenge / Assertion"| WebAuthnAPI
-    VoterUI -->|"REST /api/v1/"| DRF
+    VoterUI -->|"REST /api/v1/ (Voting, AI Brain, Chatbot)"| DRF
     AdminUI -->|"REST /api/v1/"| DRF
+    DRF -->|"Stateless Constrained JSON Intent / Rules"| AIProvider
     DRF -->|"ACID SQL / Row Locks"| PG
     DRF -->|"Challenges / Broker"| Redis
     DRF -->|"Save CSV Path & Symbols"| Media

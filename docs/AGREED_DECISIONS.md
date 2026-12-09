@@ -99,11 +99,22 @@ This document tracks every resolved, open, and deferred decision from the `/gril
      - **Mandatory Confirmation & Zero-PII Secrecy (`ADR-012`)**: During ballot selection, the Brain runs **statelessly without voter identity and with ZERO transcript persistence**. It returns `{ action: "SELECT_OPTION", option_number: 3 }` to the React client, which reads back *"You selected option 3. Say confirm to cast."* in the voter's language, and upon confirmation unblinds the RSA token locally and calls unauthenticated `POST /api/v1/voting/ballots/`.
   4. **Always-On Scoped Voice Chatbot (`POST /api/v1/ai/assistant/`)**: Wakes automatically on `"hey"` / `"chatbot"` / `"madad"` (or `F1`), answers strictly from a curated system knowledge file (`ai_assistant/context/voting_rules.json`) + safe read-only session/candidate facts, and strictly refuses partisan or out-of-scope questions.
 
+### DEC-014 (ADR-022): Tactile Standard-Keyboard & Corner-Button Navigation (No Specialized Blind Hardware) — `LOCKED`
+- **Decision**: Support full **button-based spatial navigation** alongside voice (STT/TTS) using **ordinary laptop/PC keyboards and matching oversized corner/center UI zones**, because blind voters do not have dedicated Braille/assistive keypads. Voters must be able to navigate every screen and cast a complete NA/PA ballot **using buttons alone** (silent mode / noisy room), **voice alone**, or **any seamless combination of both**.
+- **Configurable Tactile Keymap (`TACTILE_KEYMAP`)**: Exact physical key bindings are defined in one centralized frontend config (`TACTILE_KEYMAP`) and mirrored in `ai_assistant/context/screen_policies.json` so the team can easily fine-tune which exact keys feel best on the defense laptop while keeping intuitive physical corner/center landmarks.
+- **Default 5-Zone Spatial Key & Screen Layout** (announced aloud in English + Urdu through headphones on every screen):
+  - **Big Center / Bottom-Center (`Spacebar` / `Enter` + Giant Center Button)**: **Approve / Select / Confirm** (*"Press the big button in the middle — Spacebar — to approve"* / *"Manzoori ke liye darmiyan wala bara button dabayein"*).
+  - **Top-Left Corner (`Esc` + Top-Left Corner Button)**: **Go Back / Cancel** (*"Press the top-left corner button — Escape — to go back"* / *"Wapas jaane ke liye oopar baayein kone ka button dabayein"*).
+  - **Top-Right Corner (`Backspace` / `PageDown` + Top-Right Corner Button)**: **Go Forward / Next Step** (*"Press the top-right corner button to go forward"* / *"Aage barhne ke liye oopar daayein kone ka button dabayein"*).
+  - **Bottom-Right Corner (`ArrowDown`/`ArrowRight` = Next Option, `ArrowUp`/`ArrowLeft` = Previous Option + Bottom-Right Scroll Button)**: **Scroll/cycle through candidate options** (*"Press the bottom-right corner arrow buttons to scroll through candidates"* / *"Umeedwaron mein aage peeche jaane ke liye neeche daayein kone ke arrow button dabayein"*); every focus change immediately narrates the candidate number, name, party, and symbol through headphones.
+  - **Quick Helper Keys (`R` = Repeat Prompt, `F1` = Open Voice Chatbot, `1`–`9` = Direct Option Jump)**: Instant tactile fallbacks for noisy rooms or quick jumps.
+- **Implication**: Every voter-facing API response (`ballot-styles`, pre-voting guidance, AI Brain prompts) includes structured tactile navigation cues (`navigation_hints`) paired with bilingual TTS scripts so voice mode and button mode stay 100% synchronized at every step (and zero specialized hardware is required during FYP defense).
+
 ---
 
 ## 2. Open Decisions
 
-*All Phase 1 + AI Architecture decisions (`ADR-011` through `ADR-021`) are now **LOCKED**.*
+*All Phase 1 + AI + Tactile Accessibility decisions (`ADR-011` through `ADR-022`) are now **LOCKED**.*
 
 ---
 

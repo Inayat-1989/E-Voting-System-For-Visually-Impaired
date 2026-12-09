@@ -55,7 +55,7 @@
 ### Agent 5: `Frontend & Accessibility Agent`
 - **Owned Paths**:
   - `E-Voting-System-For-Visually-Impaired/frontend/`
-- **Scope**: React + Vite + TypeScript UI for Admin Portal (3-layer login, CSV uploader + error inspector, citizen/voter/election tables, results dashboard) and Accessible Voting Booth (guided pre-voting screen, WebAuthn browser API, client-side RSA blinding, Browser Web Speech API TTS prompts from backend metadata, NA/PA ballots, session timer UX).
+- **Scope**: React + Vite + TypeScript UI for Admin Portal (3-layer login, CSV uploader + error inspector, citizen/voter/election tables, results dashboard) and Accessible Voting Booth (guided pre-voting screen, WebAuthn browser API, client-side RSA blinding, Browser Web Speech API TTS prompts from backend metadata, **tactile standard-keyboard & 5-zone corner/center button navigation `ADR-022`**, NA/PA ballots, session timer UX).
 
 ### Agent 6: `QA & Test Automation Agent`
 - **Owned Paths**:

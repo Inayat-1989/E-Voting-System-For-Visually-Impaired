@@ -5,11 +5,12 @@ flowchart TD
     Voters["voters<br/>(NadraCitizen, Per-Election Voter, WebAuthn on Citizen)"]
     Elections["elections<br/>(Lifecycle, Configurable Lead Time, Strict NA/PA Gate)"]
     Geo["constituencies & polling<br/>(NA/PA, BlockMappings, SerialRanges)"]
-    Candidates["candidates<br/>(Parties, Symbols + TTS Metadata, Nominations)"]
+    Candidates["candidates<br/>(Parties, Symbols + Bilingual TTS Metadata, Nominations)"]
     Imports["imports<br/>(CSV-only Upload, Permanent Path+SHA256, Row Errors)"]
     Crypto["cryptography<br/>(RSA Blind-Sign Keys & Verifier)"]
     Voting["voting & ballots<br/>(Participation Lock, AnonymousBallot)"]
     Results["results<br/>(Tallies & Strict Reconciliation)"]
+    AI["ai_assistant (ADR-021/022)<br/>(Bilingual EN/UR Fast-Path + Ollama/Gemini Brain,<br/>Wake-Word Chatbot, Tactile navigation_hints, Zero Ballot Logging)"]
     Audit["audit<br/>(Immutable AuditEvent Log)"]
 
     API --> Accounts
@@ -18,6 +19,7 @@ flowchart TD
     API --> Imports
     API --> Voting
     API --> Results
+    API --> AI
 
     Accounts --> Core
     Elections --> Core

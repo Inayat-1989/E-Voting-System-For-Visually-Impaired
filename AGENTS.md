@@ -18,6 +18,7 @@
 - **Audit Tracking**: Admin-managed operational models must inherit `core.AuditTrackedModel` (`created_at`, `created_by`, `updated_at`, `updated_by`).
 - **Local-First & CSV Retention (`ADR-017/018`)**: 100% local Docker Compose (`db`, `redis`, `mailpit`, `backend`, `celery_worker`, `frontend`). Support `.csv` only and retain uploaded CSVs permanently on local server storage with path + SHA-256 checksum.
 - **AI Voice & Constrained Brain Privacy (`ADR-021`)**: Dedicated `ai_assistant` app with bilingual English + Urdu TTS/STT (`web_speech` default, pluggable `piper`/`faster_whisper`), 3-tier constrained Brain (deterministic fast-path + swappable `Ollama qwen2.5` / `Gemini Flash` via `.env`), and wake-word scoped chatbot. **NEVER** persist ballot-selection transcripts, link voter identity to voice choices, or allow free-form partisan responses.
+- **Tactile Standard-Keyboard & Corner-Button Navigation (`ADR-022`)**: Every voter screen must be 100% operable via ordinary laptop corner/center keys (`Space`/`Enter` center approve, `Esc` top-left back, top-right forward, bottom-right arrow keys to scroll candidates, `R` repeat, `F1` chatbot) and matching oversized corner/center UI zones, synchronized with bilingual headphone TTS instructions.
 
 ## Agent Collaboration Mode
 - Default to **1 Lead Agent** during Sprint 1–3; only split into parallel subagents (`Backend`, `Frontend`, `QA`) after shared models & migrations are stable to avoid 3-repo submodule conflicts.

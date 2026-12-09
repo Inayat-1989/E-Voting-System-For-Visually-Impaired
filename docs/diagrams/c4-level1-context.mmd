@@ -1,12 +1,12 @@
 flowchart TB
-    Voter["Visually Impaired Voter<br/>(Fingerprint-first or CNIC-first + NA/PA Ballots)"]
+    Voter["Visually Impaired / Blind Voter<br/>(Headphone EN/UR Voice + Standard-Keyboard Corner/Center Buttons)"]
     Admin["Administrators<br/>(Creator, Super Admin, Election Manager, Viewer)"]
     LaptopSensor["Laptop Fingerprint Sensor<br/>(Windows Hello / TouchID via WebAuthn)"]
     MailInbox["Mailpit Local Inbox / SMTP<br/>(Receives Layer-2 Admin OTP)"]
     CSVFiles["NADRA & ECP CSV Files<br/>(Citizens, Constituencies, Candidates, Stations)"]
-    System["E-Voting System<br/>(React Accessible Web UI + Django DRF Modular Monolith)"]
+    System["E-Voting System<br/>(React Accessible Booth + Bilingual AI Brain/Chatbot + Django DRF)"]
 
-    Voter -->|"1. Guided Pre-Voting Auth & NA/PA Ballots"| System
+    Voter -->|"1. Guided Voice & Tactile Corner-Button Auth + NA/PA Ballots"| System
     LaptopSensor -->|"2. FIDO2 WebAuthn Assertion"| Voter
     Admin -->|"3. 3-Layer Auth (Password+OTP+PIN), CSVs, Elections, Results"| System
     System -->|"4. Email OTP Delivery"| MailInbox

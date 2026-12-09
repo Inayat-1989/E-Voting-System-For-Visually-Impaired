@@ -10,7 +10,7 @@
 - **Last Updated**: 2026-12-10
 - **Jira Project**: `FYP 2026` (Key: **`F2`**, Board: `F2 board`, Site: `umt-team-qmuvu6ri.atlassian.net`)
 - **Team**: **Inayat Ullah** (Full-Stack & Architecture Lead), **Salar Khan** (AI Brain / STT / TTS Engineer), **UZAIR AMIN** (Documentation & C4/UML Diagrams)
-- **Current Phase**: **Sprint 1 Complete & Verified** (All ADRs `ADR-011`–`ADR-021` locked, including Bilingual AI Voice/STT/TTS/Constrained Brain & Wake-Word Chatbot; Docker Compose stack, PostgreSQL migrations, `ruff`, `pytest`, Vite TS build, and live UI verified) -> **Ready for Sprint 2** (`accounts` 4-tier RBAC & 3-layer admin auth) + **Parallel AI Track (`ai_assistant`)**
+- **Current Phase**: **Sprint 1 Complete & Verified** (All ADRs `ADR-011`–`ADR-022` locked, including Bilingual AI Voice/STT/TTS/Constrained Brain, Wake-Word Chatbot, and Tactile Standard-Keyboard/Corner-Button Navigation; Docker Compose stack, PostgreSQL migrations, `ruff`, `pytest`, Vite TS build, and live UI verified) -> **Ready for Sprint 2** (`accounts` 4-tier RBAC & 3-layer admin auth) + **Parallel AI Track (`ai_assistant`)**
 
 ---
 
@@ -39,6 +39,7 @@
 | **Core Stack & Hosting (ADR-017/019)** | **Local Docker Compose + API-first + TTS Metadata** | Django 6.x + DRF + PostgreSQL 16 + Redis + Celery + Mailpit + local volume storage. Backend returns TTS metadata; Frontend uses React + Vite + TypeScript + Web Speech API. |
 | **Tracking Metadata** | **Full `created_by`/`updated_by` Audit Fields** | All admin-managed models inherit `created_at`, `created_by`, `updated_at`, `updated_by` + `AuditEvent` logs (excluding `AnonymousBallot` voter links). |
 | **AI Voice & Brain (ADR-021)** | **Bilingual TTS/STT + 3-Tier Constrained Brain + Scoped Chatbot** | Dedicated `ai_assistant` app: <5 ms deterministic English/Urdu fast-path + swappable `Ollama (qwen2.5)` / `Gemini Flash` JSON-constrained router + `web_speech`/`faster_whisper` STT + `web_speech`/`piper` TTS + wake-word chatbot. **Zero-PII / zero-logging on ballot selections.** |
+| **Tactile Navigation (ADR-022)** | **Standard-Keyboard & 5-Zone Corner/Center Button Controls** | No specialized Braille keypad needed: Big Center (`Space`/`Enter`) = Approve/Confirm, Top-Left (`Esc`) = Back, Top-Right (`Backspace`/Next) = Forward, Bottom-Right (`Arrow` keys) = Scroll options, `R` = Repeat, `F1` = Chatbot — mirrored as oversized high-contrast corner/center UI buttons with bilingual headphone TTS instructions. |
 
 ---
 
