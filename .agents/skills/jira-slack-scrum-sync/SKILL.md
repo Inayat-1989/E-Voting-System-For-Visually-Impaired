@@ -22,11 +22,18 @@ Use this skill with Zapier MCP (`Jira Software Cloud` on `umt-team-qmuvu6ri` pro
 - **Reads** (listing sprints, checking issue status, reading channel context) require no confirmation.
 - **Writes** (creating/updating Jira issues, moving issues to sprints, posting Slack channel messages) **must show the exact payload/summary to the user and get explicit confirmation first**.
 
-## 3. Slack Channel Posting Conventions
-- **`#evot-standup`**: Daily/session scrum update (`Completed`, `Next`, `Blockers`).
-- **`#evot-jira-feed`**: Issue transition notifications (`F2-xx` moved to `In Progress` / `Done`).
-- **`#evot-ci-qa`**: `ruff check`, `pytest`, and `npm run build` / defense dry-run results.
-- **`#evot-architecture`**: ADR updates (`ADR-011`–`ADR-022`), schema/diagram changes (`docs/diagrams/*.mmd`), and DB constraint additions.
+## 3. Slack Posting Conventions (`FYP 2026` — Active Channel `#all-fyp-2026` `C0C8NKNJ1DF`)
+- **Always post as user (NOT Zapier bot)**: Use `slack_send_channel_message` with `as_bot: "no"`, `add_edit_link: "no"`, and `link_names: "yes"`.
+- **Always use real Slack User ID mentions** (never plain-text names):
+  - **Inayat Ullah**: `<@U0C8NKNFJG1>`
+  - **Salar Khan**: `<@U0C9U1W3Z5L>`
+  - **Uzair**: `<@U0C9JK3PE1Z>`
+- **Formatting**: Use clean Slack `mrkdwn` (`*Bold Headers*`, short 1-line bullets, clear spacing between sections — avoid dense walls of text).
+- **Channel Mapping** (use `#all-fyp-2026` until dedicated channels are created):
+  - **`#evot-standup`**: Daily/session scrum update (`Completed`, `Next`, `Blockers`).
+  - **`#evot-jira-feed`**: Issue transition notifications (`F2-xx` moved to `In Progress` / `Done`).
+  - **`#evot-ci-qa`**: `ruff check`, `pytest`, and `npm run build` / defense dry-run results.
+  - **`#evot-architecture`**: ADR updates (`ADR-011`–`ADR-022`), schema/diagram changes (`docs/diagrams/*.mmd`), and DB constraint additions.
 
 ## 4. Sync Procedure & Tool Safety Notes
 1. Read `docs/JIRA_CARDS_AND_SCRUM_TRACKER.md` and `docs/SPRINT_TASKS_AND_QA.md`, and verify recent git commits / live Jira `F2` cards.
