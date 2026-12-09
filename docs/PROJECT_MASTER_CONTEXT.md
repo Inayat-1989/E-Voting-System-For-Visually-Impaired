@@ -9,7 +9,7 @@
 - **Submodules**: `backend/` (`FYP-Backend`) and `frontend/` (`FYP-Frontend`)
 - **Last Updated**: 2026-12-10
 - **Jira Project**: `FYP 2026` (Key: **`F2`**, Board: `F2 board`, Site: `umt-team-qmuvu6ri.atlassian.net`)
-- **Team**: **Inayat Ullah** (Full-Stack & Architecture Lead), **Salar Khan** (AI Brain / STT / TTS Engineer), **UZAIR AMIN** (Documentation & C4/UML Diagrams)
+- **Team**: **Inayat Ullah** (Architecture & Design, Full-Stack Development, AI Brain/STT/TTS/Chatbot & Tactile Accessibility Lead), **UZAIR AMIN** (FYP Document Creation & Formatting — `F2-43`/`45`/`46`)
 - **Current Phase**: **Sprint 1 Complete & Verified** (All ADRs `ADR-011`–`ADR-022` locked, including Bilingual AI Voice/STT/TTS/Constrained Brain, Wake-Word Chatbot, and Tactile Standard-Keyboard/Corner-Button Navigation; Docker Compose stack, PostgreSQL migrations, `ruff`, `pytest`, Vite TS build, and live UI verified) -> **Ready for Sprint 2** (`accounts` 4-tier RBAC & 3-layer admin auth) + **Parallel AI Track (`ai_assistant`)**
 
 ---

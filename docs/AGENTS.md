@@ -62,7 +62,7 @@
   - `*/tests/` and `*/tests.py` across backend & frontend, `.github/workflows/`, `pyproject.toml` (test/lint config)
 - **Scope**: `pytest` unit/integration/concurrency/security suites, `ruff` checks, CI setup, and defense demo dry-run verification.
 
-### Agent 7: `Accessibility Voice & AI Brain Agent` *(Core MVP — `ADR-021`, Owner: Salar Khan)*
+### Agent 7: `Accessibility Voice & AI Brain Agent` *(Core MVP — `ADR-021`/`ADR-022`, Owner: Inayat Ullah)*
 - **Owned Paths**:
   - `E-Voting-System-For-Visually-Impaired/backend/ai_assistant/`
   - `E-Voting-System-For-Visually-Impaired/frontend/src/accessibility/` (TTS, STT, wake-word, voice controller)

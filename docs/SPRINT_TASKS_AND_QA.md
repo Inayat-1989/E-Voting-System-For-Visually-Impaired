@@ -8,7 +8,7 @@
 ## 1. Jira & Slack Workflow Conventions
 
 - **Jira Project Key**: `F2` (`FYP 2026`, Board: `F2 board`, Site: `umt-team-qmuvu6ri.atlassian.net`)
-- **Team Mapping**: **Inayat Ullah** (Full-Stack & Architecture Lead), **Salar Khan** (AI Brain / STT / TTS), **UZAIR AMIN** (Documentation & C4/Workflow Diagrams)
+- **Team Mapping**: **Inayat Ullah** (Architecture & Design, All Backend/Frontend Development, All AI Voice/Brain/Chatbot & Tactile Accessibility Features), **UZAIR AMIN** (FYP Document Creation & Formatting — `F2-43`/`45`/`46`)
 - **Issue Hierarchy**: `Epic` -> `Story (US-xxx)` -> `Task / Sub-task` / `Bug`
 - **Branch Naming**: `feat/F2-xxx-short-slug`, `fix/F2-xxx-short-slug`, `docs/F2-xxx-short-slug`
 - **Commit Format**: `[F2-xxx] Concise imperative summary`
@@ -44,7 +44,7 @@
 |---|---|---|---|---|
 | `EVOT-1` | — | Complete `/grill-me` Phase 1 ADRs (`ADR-011` through `ADR-020`) | Docs & Scrum Agent | `DONE` |
 | `EVOT-2` | — | Maintain living `/docs` specs, C4 diagrams, models spec, and Jira/Slack backlog | Docs & Scrum Agent | `DONE` |
-| `EVOT-3` | — | Import Epics & User Stories into Jira and connect Slack channels | Creator / PM | `TO DO` |
+| `EVOT-3` | — | Import Epics & User Stories into Jira (`F2-63`–`F2-80`) and align Slack channels | Creator / PM | `DONE` *(Jira `F2` synced; Slack ready)* |
 
 ### Sprint 1 — Foundation & Core Infrastructure (`EVOT-10` .. `EVOT-16`)
 | Key | Linked Story | Task Summary | Owner Role | Status |
@@ -107,10 +107,10 @@
 ### Sprint 6B (Parallel AI Track — `ADR-021`) — Bilingual AI Brain, STT/TTS & Wake-Word Chatbot (`AI-1` .. `AI-5`)
 | Key | Linked Story | Task Summary | Owner Role / Member | Status |
 |---|---|---|---|---|
-| `AI-1` | `US-015` | Create `backend/ai_assistant/` app with `context/screen_policies.json` & `context/voting_rules.json` + provider interfaces (`AI_BRAIN_PROVIDER`, `STT_PROVIDER`, `TTS_PROVIDER`) | AI & Voice Agent (Salar Khan) | `TO DO` |
-| `AI-2` | `US-015` | Implement `POST /api/v1/ai/interpret/` (Tier-1 <5 ms English+Urdu deterministic fast-path + Tier-2 Ollama `qwen2.5`/Gemini JSON-schema constrained Brain, zero ballot logging) | AI & Voice Agent (Salar Khan) | `TO DO` |
-| `AI-3` | `US-017` | Implement `POST /api/v1/ai/assistant/` always-on scoped bilingual voice chatbot (strictly grounded in `voting_rules.json`, partisan refusal guardrails) | AI & Voice Agent (Salar Khan) | `TO DO` |
-| `AI-4` | `US-014`, `US-015` | Implement optional local `POST /api/v1/ai/stt/` (`faster-whisper` int8) & `POST /api/v1/ai/tts/` (Piper) + `GET /api/v1/ai/health/` | AI & Voice Agent (Salar Khan) | `TO DO` |
+| `AI-1` | `US-015` | Create `backend/ai_assistant/` app with `context/screen_policies.json` & `context/voting_rules.json` + provider interfaces (`AI_BRAIN_PROVIDER`, `STT_PROVIDER`, `TTS_PROVIDER`) | AI & Voice Agent (Inayat Ullah) | `TO DO` |
+| `AI-2` | `US-015` | Implement `POST /api/v1/ai/interpret/` (Tier-1 <5 ms English+Urdu deterministic fast-path + Tier-2 Ollama `qwen2.5`/Gemini JSON-schema constrained Brain, zero ballot logging) | AI & Voice Agent (Inayat Ullah) | `TO DO` |
+| `AI-3` | `US-017` | Implement `POST /api/v1/ai/assistant/` always-on scoped bilingual voice chatbot (strictly grounded in `voting_rules.json`, partisan refusal guardrails) | AI & Voice Agent (Inayat Ullah) | `TO DO` |
+| `AI-4` | `US-014`, `US-015` | Implement optional local `POST /api/v1/ai/stt/` (`faster-whisper` int8) & `POST /api/v1/ai/tts/` (Piper) + `GET /api/v1/ai/health/` | AI & Voice Agent (Inayat Ullah) | `TO DO` |
 | `AI-5` | `US-014`..`US-017` | Write pytest AI safety suite: bilingual number/CNIC parsing, low-confidence clarify fallback, partisan refusal, zero DB persistence on ballot turns | QA Agent | `TO DO` |
 
 ### Sprint 7 — Frontend UI, Voice/Tactile Booth & FYP Defense Dry-Run (`EVOT-70` .. `EVOT-75`)
