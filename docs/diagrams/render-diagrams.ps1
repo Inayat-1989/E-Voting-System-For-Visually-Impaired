@@ -18,10 +18,14 @@ foreach ($file in $MmdFiles) {
     Write-Host "Rendering $($file.Name) -> $base.svg / $base.png"
     if ($UseNpx) {
         npx -y @mermaid-js/mermaid-cli -i $file.FullName -o $svgOut -b transparent
+        if ($LASTEXITCODE -ne 0) { throw "Failed to render $svgOut via npx" }
         npx -y @mermaid-js/mermaid-cli -i $file.FullName -o $pngOut -b white -s 2
+        if ($LASTEXITCODE -ne 0) { throw "Failed to render $pngOut via npx" }
     } else {
         docker run --rm -v "${DiagramDir}:/data" minlag/mermaid-cli -i "/data/$($file.Name)" -o "/data/$base.svg" -b transparent
+        if ($LASTEXITCODE -ne 0) { throw "Failed to render $svgOut via docker" }
         docker run --rm -v "${DiagramDir}:/data" minlag/mermaid-cli -i "/data/$($file.Name)" -o "/data/$base.png" -b white -s 2
+        if ($LASTEXITCODE -ne 0) { throw "Failed to render $pngOut via docker" }
     }
 }
 
