@@ -1,0 +1,22 @@
+# Local environment secrets
+.env
+.env.local
+.env.*.local
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+
+# Python / caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local media / runtime data
+media/
+logs/
+*.log

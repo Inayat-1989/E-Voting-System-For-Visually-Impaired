@@ -1,0 +1,27 @@
+flowchart LR
+    subgraph Client["Client Browser (Laptop / Kiosk)"]
+        VoterUI["Accessible Voting Booth UI<br/>(React+TS, WebAuthn, RSA Blinding, Web Speech API)"]
+        AdminUI["Admin Portal UI<br/>(3-Layer Login, CSV Errors, Data Explorer, Results)"]
+        WebAuthnAPI["Browser WebAuthn API<br/>(Hardware Fingerprint Sensor)"]
+    end
+
+    subgraph Backend["Docker Compose Local Network (100% Local Laptop)"]
+        DRF["Django 6 + DRF Modular Monolith<br/>(REST API + TimedVoterSessionMiddleware)"]
+        PG[("PostgreSQL 16<br/>(Authoritative State, Constraints, Audit Fields)")]
+        Redis[("Redis 7<br/>(Cache, Challenge TTL, Celery Broker)")]
+        Celery["Celery Worker<br/>(Async CSV Validation / Promotion / OTP)"]
+        Mailpit["Mailpit SMTP & Web UI (:8025)<br/>(Local Email OTP Capture)"]
+        Media[("Local Server Volume<br/>(Permanent CSV Archive & Symbol Images)")]
+    end
+
+    VoterUI <-->|"WebAuthn Challenge / Assertion"| WebAuthnAPI
+    VoterUI -->|"REST /api/v1/"| DRF
+    AdminUI -->|"REST /api/v1/"| DRF
+    DRF -->|"ACID SQL / Row Locks"| PG
+    DRF -->|"Challenges / Broker"| Redis
+    DRF -->|"Save CSV Path & Symbols"| Media
+    Celery -->|"Consume Tasks"| Redis
+    Celery -->|"Stage / Promote CSV Rows"| PG
+    Celery -->|"Read Archived CSVs"| Media
+    Celery -->|"Send OTP Email"| Mailpit
+    DRF -->|"Sync OTP Fallback"| Mailpit

@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> DRAFT: Create Election (created_by tracked)
+    DRAFT --> SCHEDULED: Strict NA==sum(PA) Reconciliation + Freeze Config
+    DRAFT --> CANCELLED: Cancel with reason
+    SCHEDULED --> OPEN: At scheduled_start_at (PG enforces <=1 OPEN)
+    SCHEDULED --> CANCELLED: Cancel with reason
+    OPEN --> SUSPENDED: Emergency suspension (audit logged)
+    SUSPENDED --> OPEN: Authorized resume
+    SUSPENDED --> CANCELLED: Authorized cancellation
+    OPEN --> CLOSED: At scheduled_end_at or manual close
+    CLOSED --> TALLYING: Count AnonymousBallots
+    TALLYING --> CERTIFIED: Reconciliation passed & approved
+    CERTIFIED --> [*]
+    CANCELLED --> [*]

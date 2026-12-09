@@ -1,0 +1,27 @@
+erDiagram
+    AdministrativeUser ||--o{ AdminOTPChallenge : receives
+    AdministrativeUser ||--o{ UserSession : owns
+    AdministrativeUser ||--o{ DataImport : uploads
+
+    NadraCitizen ||--o{ BiometricCredential : "enrolled WebAuthn keys"
+    NadraCitizen ||--o{ Voter : "materialized per election"
+    Election ||--o{ Voter : "scoped voters"
+
+    Election ||--o{ ElectionConstituency : includes
+    Constituency ||--o{ ElectionConstituency : participates
+    BlockCode ||--o{ ElectionBlockMapping : mapped_in
+    Election ||--o{ ElectionBlockMapping : defines
+    ElectionConstituency ||--o{ ElectionBlockMapping : "NA and PA target"
+
+    Election ||--o{ ElectionPollingStation : configures
+    PollingStation ||--o{ ElectionPollingStation : participates
+    PollingStationConstituency ||--o{ PollingStationSerialRange : defines
+    Voter }o--|| ElectionPollingStation : "assigned via block and serial"
+
+    Voter ||--o{ VotingParticipation : "max 1 NA and 1 PA"
+    Election ||--o{ BallotStyle : defines
+    BallotStyle ||--o{ BallotStyleCandidate : lists
+    ElectionCandidate ||--o{ BallotStyleCandidate : appears_on
+
+    BallotStyle ||--o{ AnonymousBallot : "receives (NO VOTER FK)"
+    ElectionCandidate ||--o{ AnonymousBallot : "selected (NO VOTER FK)"

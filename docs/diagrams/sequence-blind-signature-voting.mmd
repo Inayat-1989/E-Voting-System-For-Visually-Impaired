@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    participant UI as Voter Browser (Blind Crypto)
+    participant Auth as DRF Voting Auth API
+    participant Crypto as Cryptography Service
+    participant DB as PostgreSQL
+
+    Note over UI,DB: Step A - Authenticated Authorization and Blind Signing
+    UI->>UI: Generate random ballot_token and blinding factor r
+    UI->>UI: blinded_token = Blind(ballot_token, r, RSA_Pub)
+    UI->>Auth: POST /api/v1/voting/authorizations/ (session, assembly=NA, blinded_token)
+    Auth->>DB: SELECT FOR UPDATE VotingParticipation(election, voter, NA)
+    Auth->>DB: Assert Election=OPEN & in window, Voter eligible, NOT consumed
+    Auth->>DB: Mark VotingParticipation = CONSUMED (atomic)
+    Auth->>Crypto: Sign(blinded_token, RSA_Priv_NA)
+    Crypto-->>Auth: blinded_signature
+    Auth-->>UI: 201 Created (blinded_signature, ballot_style)
+
+    Note over UI,DB: Step B - Unauthenticated Anonymous Ballot Casting
+    UI->>UI: signature = Unblind(blinded_signature, r, RSA_Pub)
+    UI->>Auth: POST /api/v1/voting/ballots/ (NO voter session! token, signature, ballot_style, candidate_id)
+    Auth->>Crypto: Verify(ballot_token, signature, RSA_Pub_NA)
+    Auth->>DB: INSERT AnonymousBallot (token_hash UNIQUE, ballot_style, candidate_id)
+    Note right of DB: Zero FK to Voter, NadraCitizen, or created_by!
+    Auth-->>UI: 201 Created (receipt_hash)

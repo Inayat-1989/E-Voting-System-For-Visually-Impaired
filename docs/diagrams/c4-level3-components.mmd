@@ -1,0 +1,41 @@
+flowchart TD
+    API["DRF Routers + TimedVoterSessionMiddleware"]
+    Core["core<br/>(AuditTrackedModel: created_by/updated_by, Validators, Exceptions)"]
+    Accounts["accounts<br/>(4 Admin Roles, Password+OTP+PIN)"]
+    Voters["voters<br/>(NadraCitizen, Per-Election Voter, WebAuthn on Citizen)"]
+    Elections["elections<br/>(Lifecycle, Configurable Lead Time, Strict NA/PA Gate)"]
+    Geo["constituencies & polling<br/>(NA/PA, BlockMappings, SerialRanges)"]
+    Candidates["candidates<br/>(Parties, Symbols + TTS Metadata, Nominations)"]
+    Imports["imports<br/>(CSV-only Upload, Permanent Path+SHA256, Row Errors)"]
+    Crypto["cryptography<br/>(RSA Blind-Sign Keys & Verifier)"]
+    Voting["voting & ballots<br/>(Participation Lock, AnonymousBallot)"]
+    Results["results<br/>(Tallies & Strict Reconciliation)"]
+    Audit["audit<br/>(Immutable AuditEvent Log)"]
+
+    API --> Accounts
+    API --> Voters
+    API --> Elections
+    API --> Imports
+    API --> Voting
+    API --> Results
+
+    Accounts --> Core
+    Elections --> Core
+    Geo --> Core
+    Candidates --> Core
+    Voters --> Core
+    Imports --> Core
+
+    Imports --> Voters
+    Imports --> Geo
+    Imports --> Candidates
+    Voters --> Geo
+    Elections --> Geo
+    Elections --> Results
+    Voting --> Crypto
+    Voting --> Elections
+    Voting --> Voters
+    Results --> Voting
+    Accounts --> Audit
+    Elections --> Audit
+    Imports --> Audit

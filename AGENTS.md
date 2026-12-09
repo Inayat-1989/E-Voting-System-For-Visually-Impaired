@@ -1,0 +1,23 @@
+# E-Voting System for Visually Impaired Voters — Project Rules
+
+## Session Startup & Single Source of Truth
+1. **Always read `docs/PROJECT_MASTER_CONTEXT.md` first** before exploring modules, planning features, or editing models.
+2. **Never let living docs drift**: Whenever you modify architecture, database models, endpoints, user stories, or task status, immediately update:
+   - `docs/PROJECT_MASTER_CONTEXT.md`
+   - `docs/SPRINT_TASKS_AND_QA.md`
+   - `docs/AGREED_DECISIONS.md` / `docs/USER_STORIES.md` / `docs/ARCHITECTURE_AND_MODELS_SPEC.md` (as applicable)
+   - `docs/diagrams/*.mmd` (and re-render `.svg`/`.png` via `docs/diagrams/render-diagrams.ps1`)
+3. For Jira & Slack sprint/scrum sync once connected, load `.agents/skills/jira-slack-scrum-sync/SKILL.md`.
+
+## Non-Negotiable Architecture & Security Invariants
+- **Ballot Anonymity (`ADR-012`)**: Use RSA blind-signed one-time ballot tokens. **NEVER** add a foreign key from `AnonymousBallot` to `Voter`, `NadraCitizen`, `VoterSession`, `VotingParticipation`, or `AdministrativeUser`.
+- **Citizen vs. Election Voter (`DEC-005`)**: `NadraCitizen` stores civil-registry records (`is_disabled`, `is_deceased`); `Voter` is unique per `(election, citizen)`. `BiometricCredential` attaches to permanent `NadraCitizen` so fingerprints persist across elections. Deceased or non-disabled citizens cannot log in or vote in core MVP.
+- **Biometrics (`ADR-011`)**: Use WebAuthn/FIDO2 (Fingerprint-first discoverable & CNIC-first targeted). Never store raw fingerprint images or bypass fingerprint verification.
+- **Admin Governance (`ADR-013`)**: 4 roles (`CREATOR_SUPERUSER`, `SUPER_ADMIN`, `ELECTION_MANAGER`, `VIEWER`) and 3-layer sequential auth (Password -> Email OTP via Mailpit/SMTP -> PIN). Admins **cannot** delete citizens/voters, delete elections, or modify cast ballots.
+- **Strict Reconciliation (`ADR-016`)**: NA vs sum(PA) count discrepancies or incomplete block mappings strictly block advancing an election out of `DRAFT`.
+- **Audit Tracking**: Admin-managed operational models must inherit `core.AuditTrackedModel` (`created_at`, `created_by`, `updated_at`, `updated_by`).
+- **Local-First & CSV Retention (`ADR-017/018`)**: 100% local Docker Compose (`db`, `redis`, `mailpit`, `backend`, `celery_worker`, `frontend`). Support `.csv` only and retain uploaded CSVs permanently on local server storage with path + SHA-256 checksum.
+- **AI Voice & Constrained Brain Privacy (`ADR-021`)**: Dedicated `ai_assistant` app with bilingual English + Urdu TTS/STT (`web_speech` default, pluggable `piper`/`faster_whisper`), 3-tier constrained Brain (deterministic fast-path + swappable `Ollama qwen2.5` / `Gemini Flash` via `.env`), and wake-word scoped chatbot. **NEVER** persist ballot-selection transcripts, link voter identity to voice choices, or allow free-form partisan responses.
+
+## Agent Collaboration Mode
+- Default to **1 Lead Agent** during Sprint 1–3; only split into parallel subagents (`Backend`, `Frontend`, `QA`) after shared models & migrations are stable to avoid 3-repo submodule conflicts.

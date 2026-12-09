@@ -1,0 +1,178 @@
+# Confirmed User Stories & Backlog
+
+> Formatted for direct import into **Jira** (Epic -> Story -> Acceptance Criteria).
+> Status values: `CONFIRMED` | `NEEDS_REFINEMENT` | `DEFERRED`.
+
+---
+
+## Epic 1: Administrative Authentication & Governance (`EPIC-AUTH`)
+
+### US-001: 3-Layer Admin Login (Password + Email OTP + PIN)
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Admin`
+- **Story**: As an administrator (`CREATOR_SUPERUSER`, `SUPER_ADMIN`, `ELECTION_MANAGER`, or `VIEWER`), I want to authenticate using my password, an Email OTP, and my PIN code so that unauthorized users cannot access the admin portal even if one credential is leaked.
+- **Acceptance Criteria**:
+  1. Step 1 validates email/username + password and triggers a time-limited OTP sent to the admin's `otp_email` (captured locally via Mailpit in Docker Compose or optional SMTP via `.env`).
+  2. Step 2 validates the OTP code with attempt limits and expiry.
+  3. Step 3 validates the admin's PIN code before issuing an active admin session.
+  4. Invalid attempts at any layer are rate-limited and logged in `AuditEvent`.
+  5. Failed steps cannot skip ahead or issue a session token.
+
+### US-002: Role-Based Admin Access & Management
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Creator Superuser` / `Super Admin`
+- **Story**: As a `CREATOR_SUPERUSER` or `SUPER_ADMIN`, I want to manage admin accounts (create managers/viewers, update OTP email, reset/update PINs) and allow admins to change their own PIN inside the dashboard so that operational duties stay separated and secure.
+- **Acceptance Criteria**:
+  1. `CREATOR_SUPERUSER` has full access across all admins (including `SUPER_ADMIN`) and system diagnostics.
+  2. `SUPER_ADMIN` can manage `ELECTION_MANAGER` and `VIEWER` accounts (OTP email, PIN, active status) and change their own PIN in the dashboard.
+  3. `ELECTION_MANAGER` can manage elections, upload CSVs, and view results, but cannot create/edit admin accounts.
+  4. `VIEWER` has strictly read-only access to permitted dashboards and results.
+
+### US-003: Admin Immutability & Audit Tracking Guardrails
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `System`
+- **Story**: As an election auditor, I want the system to block any admin from deleting voters, deleting elections, or modifying cast ballots, while recording `created_by`, `created_at`, `updated_by`, and `updated_at` across all operational records.
+- **Acceptance Criteria**:
+  1. No API endpoint or admin action permits deleting `Voter` or `NadraCitizen` records.
+  2. No API endpoint or admin action permits deleting `Election` records (only state transitions like `CANCELLED` are allowed).
+  3. No API endpoint permits updating or deleting `AnonymousBallot` rows.
+  4. All admin-managed models populate `created_at`, `created_by`, `updated_at`, and `updated_by` automatically.
+
+---
+
+## Epic 2: NADRA Citizen Registry & CSV Imports (`EPIC-IMPORT`)
+
+### US-004: Upload, Validate & Permanently Retain NADRA Citizen CSV
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Election Manager` / `Super Admin`
+- **Story**: As an `ELECTION_MANAGER`, I want to upload a NADRA citizen `.csv` file, see detailed row-level validation errors if anything is malformed, permanently retain the original CSV file on the server for backtracking, and promote valid records into `NadraCitizen`.
+- **Acceptance Criteria**:
+  1. Only `.csv` files are accepted; non-CSV or malformed headers return structured validation errors.
+  2. Uploaded CSVs are never discarded—saved locally on server storage with `stored_file_reference` (path) and SHA-256 `file_checksum`.
+  3. Required columns (`CNIC`, `Full Name`, `Status`, `Disabled`, `Deceased`, `Province`, `City`, `Block Code`, `Serial Number`) are validated per row.
+  4. Row-level errors are stored in `ImportRowError` and displayed in the Admin Portal without modifying production `NadraCitizen` rows.
+  5. Validated import requires explicit approval/promotion before updating `NadraCitizen`.
+
+### US-005: Re-Upload Outdated NADRA CSV Safely (Deceased Handling)
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Election Manager` / `Super Admin`
+- **Story**: As an `ELECTION_MANAGER`, I want to re-upload a newer NADRA CSV file at any time to correct outdated citizen data and mark newly deceased citizens without breaking existing elections or cast votes.
+- **Acceptance Criteria**:
+  1. Re-upload matches existing `NadraCitizen` rows by protected CNIC lookup.
+  2. If a citizen already exists and is NOT deceased, updates are applied cleanly without creating duplicates.
+  3. If a citizen is marked deceased in the new CSV, `is_deceased` is set to `True`.
+  4. Re-uploading citizen CSV never deletes `NadraCitizen` rows and never alters historical `Voter` or `AnonymousBallot` records.
+
+### US-006: Upload ECP Electoral Setup CSVs
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Election Manager` / `Super Admin`
+- **Story**: As an `ELECTION_MANAGER`, I want to upload CSVs for constituencies, block mappings, parties/candidates/symbols (including TTS labels), and polling stations/serial ranges so that an election can be validated and scheduled.
+- **Acceptance Criteria**:
+  1. Supports `.csv` upload, permanent file path retention, and error reporting for `CONSTITUENCIES`, `BLOCK_MAPPINGS`, `POLITICAL_PARTIES`, `CANDIDATES`, `POLLING_STATIONS`, and `SERIAL_RANGES`.
+  2. Cross-reference validation confirms NA/PA types, valid election references, non-overlapping serial ranges, and unique codes before promotion.
+  3. Uploaded data is inspectable in the Admin Portal tables.
+
+---
+
+## Epic 3: Election Lifecycle, Strict Reconciliation & Per-Election Voters (`EPIC-ELECTION`)
+
+### US-007: Create, Strictly Reconcile & Schedule Elections
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Election Manager`
+- **Story**: As an `ELECTION_MANAGER`, I want to create an election early with scheduled start/end times, have the system strictly block scheduling if NA and PA eligible voter counts mismatch, and transition it through `DRAFT -> SCHEDULED -> OPEN -> CLOSED -> TALLYING -> CERTIFIED` (or `SUSPENDED` / `CANCELLED`).
+- **Acceptance Criteria**:
+  1. Elections can be created ahead of time and follow `scheduled_start_at` and `scheduled_end_at` (UTC + timezone), with configurable `MIN_ELECTION_LEAD_HOURS` (`0` in dev/demo, `24` in production).
+  2. PostgreSQL constraint enforces at most one `OPEN` election at a time.
+  3. **Strict Reconciliation Gate**: Advancing an election out of `DRAFT` is blocked with clear validation errors if any NA constituency's eligible voter count does not match the sum of its child PA constituencies' counts or if block mappings are incomplete.
+  4. Configuration changes are frozen once `SCHEDULED`/`OPEN`; every state change records an immutable `ElectionEvent`.
+
+### US-008: Election-Scoped Voter Materialization
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `System`
+- **Story**: As the voting backend, when a disabled living citizen authenticates for an active election, I want to ensure a dedicated `Voter` row exists for `(election, citizen)` with resolved NA/PA constituencies and polling assignment so that each election tracks voter participation independently across years.
+- **Acceptance Criteria**:
+  1. `Voter` enforces unique `(election, citizen)`.
+  2. Same citizen voting in 3 separate elections results in 3 distinct `Voter` rows (one per election).
+  3. Citizens with `is_deceased = True` or `is_disabled = False` (in MVP) are rejected before `Voter` participation is authorized.
+  4. NA and PA constituencies and `PollingStation` (via `PollingStationSerialRange`) are resolved from `ElectionBlockMapping` and citizen `serial_number`.
+
+---
+
+## Epic 4: Accessible Biometric Authentication & Guided Voting (`EPIC-BIOMETRIC`)
+
+### US-009: WebAuthn Fingerprint Enrollment
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Admin / Polling Operator`
+- **Story**: As an admin/operator setting up the defense demo, I want to enroll a disabled citizen's laptop fingerprint via WebAuthn against their permanent `NadraCitizen` record so that they can authenticate biometrically across all elections.
+- **Acceptance Criteria**:
+  1. Server generates cryptographic WebAuthn registration challenge bound to `NadraCitizen.id`.
+  2. Browser prompts laptop fingerprint sensor (`navigator.credentials.create`) and returns attestation.
+  3. Backend verifies attestation and stores public key + `credential_id` + `sign_count` in `BiometricCredential` linked to `NadraCitizen` (never raw fingerprint images).
+
+### US-010: Dual Voter Authentication (Fingerprint-First & CNIC-First)
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Visually Impaired Voter`
+- **Story**: As a visually impaired voter on the guided pre-voting screen, I want to either place my finger directly on the scanner (to open my voting dashboard automatically) or enter my CNIC first and then scan my fingerprint so that authentication is both effortless and impossible to spoof with just a copied CNIC.
+- **Acceptance Criteria**:
+  1. Guided pre-voting page keeps fingerprint scan ready/accessible before entering the ballot view.
+  2. **Fingerprint-first**: Discoverable WebAuthn credential (`userHandle` / `credential_id`) identifies `NadraCitizen`, verifies `is_deceased = False` and `is_disabled = True`, materializes/loads the election `Voter` row, and opens the dashboard.
+  3. **CNIC-first**: Entering CNIC locates `NadraCitizen` (rejects unknown/deceased/ineligible) and issues a targeted WebAuthn challenge for that citizen's credential before opening the dashboard.
+  4. Fingerprint verification is mandatory in both paths (CNIC alone never grants voting access).
+
+### US-011: Timed Voting Session Middleware
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `System`
+- **Story**: As a system security architect, I want voting sessions to enforce idle and absolute time limits via backend middleware so that an abandoned voting booth automatically terminates and cannot be hijacked by the next person.
+- **Acceptance Criteria**:
+  1. Authenticated voter sessions track `issued_at`, `last_activity_at`, and `expires_at`.
+  2. Middleware rejects expired/revoked voter sessions with HTTP `401` (`VOTER_SESSION_EXPIRED`).
+  3. Logging out or completing both NA & PA ballots revokes the active session immediately.
+
+---
+
+## Epic 5: Anonymous Blind-Signed Voting & Results (`EPIC-VOTING`)
+
+### US-012: Independent NA & PA Blind-Signed Ballot Issuance & Casting (with TTS Metadata)
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Visually Impaired Voter`
+- **Story**: As an authenticated eligible voter, I want to cast one NA ballot and one PA ballot independently using blind-signed tokens—with accessible TTS metadata for candidates and symbols—so that I can vote independently without anyone ever linking my identity to my vote.
+- **Acceptance Criteria**:
+  1. Ballot API returns candidates for the voter's resolved NA/PA constituencies along with `tts_label`, `accessible_description`, and `confirmation_prompt` fields for browser Web Speech API / screen readers.
+  2. Casting NA does not block or auto-complete PA (partial participation supported).
+  3. Requesting blind signature atomically marks `VotingParticipation` as consumed for `(election, voter, assembly_type)` inside `transaction.atomic()`.
+  4. Submitting the unblinded `(token, signature, candidate)` to the anonymous cast endpoint validates the RSA signature, enforces unique `token_hash`, and persists an immutable `AnonymousBallot` with NO voter foreign key.
+  5. Double-voting attempts for the same assembly return `409 Conflict` (`ALREADY_VOTED`).
+
+### US-013: Live Tally, Reconciliation & Admin Data Explorer
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Election Manager` / `Viewer`
+- **Story**: As an `ELECTION_MANAGER` or `VIEWER`, I want to inspect imported citizens, election voters, participation counts, archived CSV paths, and tallied constituency results with reconciliation checks in the Admin Portal so that I can demonstrate end-to-end transparency during the defense.
+- **Acceptance Criteria**:
+  1. Candidate tallies are computed from immutable `AnonymousBallot` rows per constituency & assembly.
+  2. Reconciliation compares `Total Participation Consumed` vs `Total AnonymousBallots Received` per constituency.
+  3. Admin Portal displays citizens, voters, import reports, CSV archive links, and results according to role permissions.
+
+---
+
+## Epic 6: Bilingual AI Voice Engine, Constrained Brain & Scoped Chatbot (`EPIC-AI` — `ADR-021`)
+
+### US-014: Bilingual Headphone TTS & Numbered Privacy-Preserving Ballot Prompts
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Completely Blind Voter`
+- **Story**: As a completely blind voter wearing headphones, I want the system to speak screen instructions, errors, and numbered candidate lists in English or Urdu so that nobody nearby hears my candidate options and I can vote simply by saying an option number instead of a candidate's name.
+- **Acceptance Criteria**:
+  1. All voting screens, errors, and candidate lists include bilingual English + Urdu TTS scripts (`tts_label`, `tts_label_ur`, `confirmation_prompt`, `confirmation_prompt_ur`).
+  2. Candidate options are narrated with sequential numbers (*"Say 1 for…, say 2 for…"* / *"1 bolein… ke liye"*).
+  3. Primary playback uses instant Browser Web Speech API (`TTS_PROVIDER=web_speech`) with pluggable local Piper neural TTS (`POST /api/v1/ai/tts/`) via `.env`.
+
+### US-015: Bilingual STT & 3-Tier Constrained "AI Brain" Intent Router
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Completely Blind Voter`
+- **Story**: As a visually impaired voter speaking naturally in English or Urdu (numbers, CNIC digits, or commands like *"pick the third one"* / *"teesra chunein"*), I want an instant constrained AI Brain to map my speech strictly to a valid screen action and read back my selection for confirmation before casting my anonymous ballot.
+- **Acceptance Criteria**:
+  1. Captures speech via Browser Web Speech API (`en-PK`/`ur-PK`) or local `faster-whisper` backup (`POST /api/v1/ai/stt/`).
+  2. `POST /api/v1/ai/interpret/` runs a <5 ms deterministic English/Urdu fast-path for exact numbers, CNICs, and core commands, falling back to a JSON-schema-constrained LLM (`AI_BRAIN_PROVIDER=ollama | gemini`, swappable via `.env`) bound strictly to `screen_policies.json`.
+  3. The AI Brain never invents free-form values or opinions and never persists or links voter identity to ballot selections (`ADR-012`).
+  4. On candidate selection, the frontend reads back *"You selected option N. Say confirm to cast or cancel to choose again"* before unblinding the RSA token and calling `POST /api/v1/voting/ballots/`.
+  5. Low-confidence or ambiguous speech never guesses a vote; it triggers a safe repeat/clarify prompt.
+
+### US-017: Always-On Scoped Wake-Word Voice Chatbot (`"Hey"` / `"Chatbot"` / `"Madad"`)
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Visually Impaired Voter`
+- **Story**: As a voter who gets stuck or has a question at any point, I want to say `"chatbot"`, `"hey"`, or `"madad"` (or press `F1`) so an in-system voice assistant opens automatically and guides me strictly using verified system rules and safe read-only booth data.
+- **Acceptance Criteria**:
+  1. Wake-word listener (plus `F1`/`Space` keyboard fallback for noisy rooms) opens the voice assistant from any voter screen without losing ballot state.
+  2. `POST /api/v1/ai/assistant/` answers strictly from curated `voting_rules.json` + safe read-only context (voting steps, session time remaining, candidate info) in English or Urdu.
+  3. Strictly refuses partisan or out-of-scope questions (*"Who should I vote for?"*) with an approved neutral message.
+
+---
+
+## Epic 7: Deferred Backlog (`EPIC-DEFERRED` — Post-MVP)
+
+### US-016: Non-Disabled General Voter Support (`DEFERRED`)
+- **Status**: `DEFERRED` | **Priority**: `Later`
+- **Story**: As an election manager, I want to enable voting for non-disabled citizens (`is_disabled = False`) once the accessible flow is complete.
