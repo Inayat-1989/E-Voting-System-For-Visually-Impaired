@@ -110,11 +110,31 @@ This document tracks every resolved, open, and deferred decision from the `/gril
   - **Quick Helper Keys (`R` = Repeat Prompt, `F1` = Open Voice Chatbot, `1`–`9` = Direct Option Jump)**: Instant tactile fallbacks for noisy rooms or quick jumps.
 - **Implication**: Every voter-facing API response (`ballot-styles`, pre-voting guidance, AI Brain prompts) includes structured tactile navigation cues (`navigation_hints`) paired with bilingual TTS scripts so voice mode and button mode stay 100% synchronized at every step (and zero specialized hardware is required during FYP defense).
 
+### DEC-015 (ADR-023): Production-Grade Layered Architecture, Pagination, Resilience, Transactions & Rich Admin Analytics — `LOCKED`
+- **Decision**: Enforce production-level engineering standards across every backend app and the Admin Portal UI (full playbook in [PRODUCTION_ENGINEERING_STANDARDS.md](PRODUCTION_ENGINEERING_STANDARDS.md)):
+  1. **Strict Layered Module Architecture**: Every domain app cleanly separates `models.py`, `selectors.py` (read/query/aggregation layer), `services.py` (atomic write/orchestration layer), `serializers.py` (separate read/write/summary schemas), thin `views.py`, `urls.py`, `permissions.py`, `tasks.py`, and shared `core/` utilities.
+  2. **Production DRF Pagination, Search, Filtering & Throttling**: Global `StandardResultsSetPagination` (`page_size=25`, `?page_size=` capped at `100`, returning `count`, `total_pages`, `current_page`, `page_size`, `next`, `previous`, `results`), global `DjangoFilterBackend` + `SearchFilter` + `OrderingFilter`, `select_related`/`prefetch_related` N+1 prevention, and Redis-backed scoped DRF throttling.
+  3. **Atomic Commit/Rollback, Retries & Fallbacks**: Multi-table operations execute strictly inside `transaction.atomic()` with `select_for_update()` row locks and `transaction.on_commit()` for external side effects; transient infrastructure calls (SMTP/Mailpit, Redis, AI providers) use bounded exponential-backoff retry utilities (`core/resilience.py`) with clean fallbacks and typed custom exceptions (`DomainError`, `ConflictError`, `PreconditionFailedError`, `ImmutabilityViolationError`, `RateLimitExceededError`, `ServiceUnavailableError`) tagged with `X-Request-ID` correlation headers.
+  4. **Complete Admin Portal Management Console & Interactive Graphs**: Build a polished, role-aware Admin Portal featuring server-aggregated PostgreSQL analytics endpoints powering live turnout graphs, NA/PA candidate vote-share charts, participation-vs-ballot reconciliation visuals, CSV import health charts, paginated/searchable/sortable management tables, and complete admin governance workflows.
+
+### DEC-016 (ADR-024): 3-Tier Production Database Model Governance, Soft-Archive, Tamper-Evident Ballot Hash Chain & PostgreSQL Immutability Triggers — `LOCKED`
+- **Decision**: Govern every database model under a strict **3-tier security and auditability architecture** rather than applying uniform soft-delete columns blindly across sensitive voting tables:
+  1. **Tier A — Cryptographic & Strictly Immutable (`AnonymousBallot`, `AuditEvent`, `ElectionEvent`)**:
+     - **Zero** `is_deleted`, `deleted_at`, `deleted_by`, `updated_at`, or `updated_by` mutations; **zero** voter or admin FKs on `AnonymousBallot` (`ADR-012` — never store `modified_by = system_admin`).
+     - **`AnonymousBallot` Tamper-Evident Integrity & Timing Anonymity**: Stores `token_hash` (unique SHA-256), `blind_signature`, `recorded_by_service = "ANONYMOUS_BALLOT_GATEWAY"`, `receipt_hash`, **SHA-256 hash chain** (`previous_ballot_hash` + `ballot_integrity_hash` per election/constituency so any tampered/missing DB row breaks chain verification), and **minute-bucketed `cast_at`** (prevents exact-millisecond timing correlation with `VotingParticipation`).
+     - **PostgreSQL Immutability Triggers**: Enforce `BEFORE UPDATE OR DELETE` PostgreSQL triggers on `AuditEvent`, `ElectionEvent`, and `AnonymousBallot` (applied conditionally when `connection.vendor == "postgresql"` so SQLite unit tests stay fast) so even direct SQL tampering is rejected by PostgreSQL.
+  2. **Tier B — Protected Civil Rights & Election Core (`NadraCitizen`, `Voter`, `VoterPollingAssignment`, `Election`, `AdministrativeUser`, `BiometricCredential`, `VotingParticipation`)**:
+     - Strictly **non-deletable** (no `is_deleted` column — prevents suppressing voters or hiding elections per `US-003`).
+     - Tracks `created_at`, `created_by`, `updated_at`, `updated_by`, row `version` (optimistic locking counter), plus **explicit lifecycle actor/reason columns** for direct SQL backtracking: `BiometricCredential.revoked_by` + `revocation_reason`, `AdministrativeUser.deactivated_at` + `deactivated_by` + `deactivation_reason`, `Election.cancelled_by` + `cancellation_reason`, and `NadraCitizen.last_import` (FK to `DataImport`).
+  3. **Tier C — Configurable Setup & Master Entities (`Constituency`, `BlockCode`, `PoliticalParty`, `ElectoralSymbol`, `Candidate`, `PollingStation`, and `DRAFT`-only links)**:
+     - Inherit `SoftDeletableAuditModel` adding `is_deleted` (`db_index=True`), `deleted_at`, `deleted_by` (`FK AdministrativeUser`, `on_delete=PROTECT`), `deletion_reason`, and `version` alongside `created_at`/`created_by`/`updated_at`/`updated_by`.
+     - Soft-archive is **blocked** once linked to any frozen/non-`DRAFT` election; default manager filters `is_deleted=False` while `all_objects` preserves full historical backtracking.
+
 ---
 
 ## 2. Open Decisions
 
-*All Phase 1 + AI + Tactile Accessibility decisions (`ADR-011` through `ADR-022`) are now **LOCKED**.*
+*All Phase 1 + AI + Tactile Accessibility + Production Engineering & DB Governance decisions (`ADR-011` through `ADR-024`) are now **LOCKED**.*
 
 ---
 

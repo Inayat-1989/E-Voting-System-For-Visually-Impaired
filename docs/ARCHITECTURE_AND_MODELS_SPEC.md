@@ -1,6 +1,7 @@
 # Architecture, Database Schema, Components & C4 Diagrams
 
-> Living technical specification reflecting all **locked** architectural decisions (`ADR-011`..`ADR-022`) and baseline architecture.
+> Living technical specification reflecting all **locked** architectural decisions (`ADR-011`..`ADR-023`) and baseline architecture.
+> See [PRODUCTION_ENGINEERING_STANDARDS.md](PRODUCTION_ENGINEERING_STANDARDS.md) for the binding layered architecture, pagination, resilience, rollback, and Admin analytics contract (`ADR-023`).
 
 ---
 
@@ -231,3 +232,7 @@ erDiagram
     - Frontend implements a centralized configurable `TACTILE_KEYMAP` + global `useTactileBoothNavigation` hook + high-contrast 5-zone corner/center layout mapped to ordinary laptop keys (default: `Space`/`Enter` = Big Center Approve/Confirm, `Esc` = Top-Left Back/Cancel, `Backspace`/Top-Right = Forward/Next, `ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight` at Bottom-Right = Scroll/Cycle options, `R` = Repeat TTS, `F1` = Voice Chatbot, `1`–`9` = Direct option).
     - Backend ballot, pre-voting guidance, and `ai_assistant/context/screen_policies.json` responses include structured bilingual `navigation_hints` (`[{ action, key_zone, tts_prompt_en, tts_prompt_ur }]`) so headphone TTS automatically instructs blind voters which physical corner/center button to press on every screen without needing a specialized Braille keyboard.
     - Supports 100% silent button-only voting, voice-only voting, or seamless mixed mode on every voter screen.
+13. **Production-Grade DRF, Layered Architecture & Admin Analytics Contract (`ADR-023`)**:
+    - Every domain app separates `models.py`, `selectors.py` (read/query/aggregation), `services.py` (atomic write orchestration), `serializers.py` (separate read/write/summary schemas), thin `views.py`, `urls.py`, `permissions.py`, `tasks.py`, and shared `core/` infrastructure (`pagination.py`, `resilience.py`, `middleware.py`, `throttling.py`, `exceptions.py`, `mixins.py`).
+    - All list endpoints use `StandardResultsSetPagination` (`count`, `total_pages`, `current_page`, `page_size`, `next`, `previous`, `results`; default 25, max 100) with `DjangoFilterBackend`, `SearchFilter`, and `OrderingFilter`.
+    - All Admin Portal graphs (turnout curves, NA/PA vote-share bars, reconciliation charts, import health, security/audit summaries) consume dedicated server-aggregated PostgreSQL summary endpoints (e.g., `GET /api/v1/accounts/dashboard/summary/`, `GET /api/v1/results/elections/<id>/analytics/`) rather than client-side scanning of raw tables.

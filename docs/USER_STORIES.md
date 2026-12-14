@@ -131,13 +131,14 @@
   4. Submitting the unblinded `(token, signature, candidate)` to the anonymous cast endpoint validates the RSA signature, enforces unique `token_hash`, and persists an immutable `AnonymousBallot` with NO voter foreign key.
   5. Double-voting attempts for the same assembly return `409 Conflict` (`ALREADY_VOTED`).
 
-### US-013: Live Tally, Reconciliation & Admin Data Explorer
-- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Election Manager` / `Viewer`
-- **Story**: As an `ELECTION_MANAGER` or `VIEWER`, I want to inspect imported citizens, election voters, participation counts, archived CSV paths, and tallied constituency results with reconciliation checks in the Admin Portal so that I can demonstrate end-to-end transparency during the defense.
+### US-013: Live Tally, Interactive Analytics Graphs, Reconciliation & Complete Admin Management Portal
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Election Manager` / `Super Admin` / `Viewer`
+- **Story**: As an administrator (`CREATOR_SUPERUSER`, `SUPER_ADMIN`, `ELECTION_MANAGER`, or `VIEWER`), I want a polished, full-featured Admin Portal with paginated/searchable/sortable management tables, live interactive graphs and charts (turnout, NA/PA candidate vote shares, hourly voting velocity, reconciliation status, CSV import health, admin security metrics), and complete role-scoped operational controls so that the entire election lifecycle can be managed and demonstrated transparently during the defense.
 - **Acceptance Criteria**:
-  1. Candidate tallies are computed from immutable `AnonymousBallot` rows per constituency & assembly.
-  2. Reconciliation compares `Total Participation Consumed` vs `Total AnonymousBallots Received` per constituency.
-  3. Admin Portal displays citizens, voters, import reports, CSV archive links, and results according to role permissions.
+  1. Candidate tallies and chart datasets are computed server-side via PostgreSQL aggregations over immutable `AnonymousBallot` and `VotingParticipation` counts (zero raw-ballot client downloads, zero voter-to-ballot linkage).
+  2. Reconciliation compares `Total Participation Consumed` vs `Total AnonymousBallots Received` per constituency and surfaces a clear visual status (`MATCHED` / `MISMATCH`).
+  3. All Admin Portal management tables (admins, citizens, per-election voters, constituencies, blocks, candidates, polling stations, CSV imports, row errors, audit events) use `StandardResultsSetPagination` (`page_size` selectable up to 100), live search, filtering, and ordering.
+  4. Admin Portal presents interactive graphs (bar/pie/line charts + KPI cards), confirmation dialogs, clear accessible error toasts (with `request_id`), and strictly enforces 4-tier RBAC (read-only for `VIEWER`, full operations for authorized roles).
 
 ---
 
