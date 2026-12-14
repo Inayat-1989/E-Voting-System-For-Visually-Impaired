@@ -126,11 +126,11 @@
 ### Sprint 7B — Next Backend Security & Privacy Milestone (Agreed for Next Chat)
 | Key | Linked Story | Task Summary | Owner Role | Status |
 |---|---|---|---|---|
-| `EVOT-65` | `US-001`, `US-002` | Add Admin JSON Access (15m) + Refresh (8h) token flow & `POST /api/v1/accounts/auth/refresh/` backed by revocable `AdminSession` | Security / Backend Agent | `TO DO (Next)` |
-| `EVOT-66` | `US-010`, `US-011` | Set hard voter session timer (`VOTER_SESSION_MAX_MINUTES=5` default, configurable 5–10m, no refresh token -> auto-logout) AND block voter login (`voters/services.py`) + `/api/v1/voting/*` (`TimedVoterSessionMiddleware`) with `409 BOTH_VOTES_ALREADY_CAST` + bilingual prompt once both NA & PA votes are cast | Security / Backend Agent | `TO DO (Next)` |
-| `EVOT-67` | `US-012` | Add per-`VoterSession` cryptographically randomized candidate ordering & sequential numbering (`1..N`) for both National Assembly (NA) and Provincial Assembly (PA) ballots (ephemeral session seed, zero link to `AnonymousBallot`) | Voting & Crypto Agent | `TO DO (Next)` |
+| `EVOT-65` (`F2-81`) | `US-001`, `US-002` | Add Admin JSON Access (15m) + Refresh (8h) token flow & `POST /api/v1/accounts/auth/refresh/` backed by revocable `AdminSession` | Security / Backend Agent | `TO DO (Next)` |
+| `EVOT-66` (`F2-82`) | `US-010`, `US-011` | Set hard voter session timer (`VOTER_SESSION_MAX_MINUTES=5` default, configurable 5–10m, no refresh token -> auto-logout) AND block voter login (`voters/services.py`) + `/api/v1/voting/*` (`TimedVoterSessionMiddleware`) with `409 BOTH_VOTES_ALREADY_CAST` + bilingual prompt once both NA & PA votes are cast | Security / Backend Agent | `TO DO (Next)` |
+| `EVOT-67` (`F2-83`) | `US-012` | Add per-`VoterSession` cryptographically randomized candidate ordering & sequential numbering (`1..N`) for both National Assembly (NA) and Provincial Assembly (PA) ballots (ephemeral session seed, zero link to `AnonymousBallot`) | Voting & Crypto Agent | `TO DO (Next)` |
 
-### Sprint 8+ — Post-Core Frontend Polish & Deferred Stretch Goals (`EVOT-76` .. `EVOT-82`)
+### Sprint 8+ — Post-Core Frontend Polish (`F2-84`) & Deferred Stretch Goals (`EVOT-76` .. `EVOT-82`)
 | Key | Linked Story | Task Summary | Owner Role | Status |
 |---|---|---|---|---|
 | `EVOT-76` | `US-014`, `US-018` | Add dedicated keyboard shortcuts for Volume Up, Volume Down, and Mute/Unmute on Voter Booth (defer until after core voting & security tasks) | Frontend Agent | `TO DO (Post-Core)` |
