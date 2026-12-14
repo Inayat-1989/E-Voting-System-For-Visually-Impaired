@@ -98,6 +98,7 @@
 | `EVOT-85` | `EPIC-IMPORT` | Political Party Flag & Electoral Symbol Image/SVG Upload (Backend multipart + Admin UI + Voter Booth rendering) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-87`)* |
 | `EVOT-86` | Admin UX | Row-Click Side Detail Inspector Drawer across ALL Admin tables (full fields, relations, audit attribution & actions) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-88`)* |
 | `EVOT-87` | QA / Imports | Live Admin UI CSV Upload, Validation, `ImportRowError` Inspector & Promotion E2E QA across all 7 dataset types | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-89`)* |
+| `EVOT-88` | `EPIC-AI` | TTS, STT & AI Brain/Chatbot Overhaul (low-latency uninterrupted Urdu/English TTS, real backend `faster-whisper` STT fallback, tuned Tier-2 Ollama/Gemini conversational bilingual AI within system context) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-90`)* |
 | `US-016` | `EPIC-DEFERRED` | Non-Disabled General Voter Support (`is_disabled = False`) | Post-MVP (`Deferred`) | Inayat Ullah | `DEFERRED` | *Deferred Backlog* |
 
 ---
@@ -113,6 +114,7 @@
     - `EVOT-85`: Political Party Flag & Electoral Symbol Image/SVG Upload (Backend + Admin UI + Voter Booth rendering).
     - `EVOT-86`: Row-Click Side Detail Inspector Drawer across ALL Admin tables.
     - `EVOT-87`: Live Admin UI CSV Upload, Validation, `ImportRowError` Inspector & Promotion E2E QA across all 7 dataset types.
+    - `EVOT-88`: TTS, STT & AI Brain/Chatbot Overhaul (low-latency reliable Urdu/English TTS, offline `faster-whisper` STT fallback, tuned Tier-2 Ollama/Gemini conversational bilingual AI).
   - **UZAIR AMIN**: `F2-43`/`45`/`46` (Document re-formatting + embedding rendered C4/ERD/Sequence diagrams from `docs/diagrams/`).
 
 ### Definition of Done (Mandatory Before Moving Any Card to `Done`)

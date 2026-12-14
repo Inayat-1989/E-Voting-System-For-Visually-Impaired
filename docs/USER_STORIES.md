@@ -201,6 +201,14 @@
   3. Clicking any data row across all Admin tables opens a slide-over side detail drawer displaying complete metadata, relations, audit fields, and permitted actions.
   4. All 7 CSV import flows (`NADRA_CITIZENS`, `CONSTITUENCIES`, `BLOCK_MAPPINGS`, `PARTIES`, `CANDIDATES`, `POLLING_STATIONS`, `SERIAL_RANGES`) are verified live end-to-end through the Admin UI.
 
+### US-021: Production-Grade TTS, STT & Conversational Bilingual AI Overhaul (`EVOT-88`)
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Completely Blind Voter`
+- **Story**: As a completely blind voter using the booth in Urdu or English, I want fast, glitch-free TTS playback, accurate live speech recognition (including offline fallback), and a genuinely intelligent, system-grounded bilingual AI assistant so that voice interaction works smoothly and reliably throughout the entire voting journey.
+- **Acceptance Criteria**:
+  1. TTS plays smoothly with low latency, reliable pre-warmed caching (evaluating local Piper alongside `edge-tts`), and zero clipped/dropped audio on rapid input.
+  2. Live STT accurately captures Urdu, Roman Urdu, and English numbers, CNICs, and booth commands, backed by a real local `faster-whisper` endpoint (`POST /api/v1/ai/stt/`) when browser `SpeechRecognition` is unreliable or unavailable.
+  3. Tier-2 conversational AI (`Ollama` / `Gemini Flash` via `.env`) handles natural multi-turn questions strictly grounded in the E-Voting system context while enforcing non-partisan refusals and zero ballot transcript logging (`ADR-012` / `ADR-021`).
+
 ---
 
 ## Epic 8: Deferred Backlog (`EPIC-DEFERRED` — Post-MVP)
