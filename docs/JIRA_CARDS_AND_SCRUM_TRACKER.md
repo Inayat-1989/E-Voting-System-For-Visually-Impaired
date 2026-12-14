@@ -12,7 +12,7 @@
 
 | Team Member | Primary Domain | Active Jira Cards | Authoritative Track |
 |---|---|---|---|
-| **Inayat Ullah** | **Sole Lead for Architecture & Design, All Development (Backend + Frontend), PostgreSQL, Security, WebAuthn, Blind Crypto, All AI Features (`ADR-021`: TTS/STT/Constrained Brain/Chatbot), Tactile Navigation (`ADR-022`), & GitHub Releases** | `F2-47`, `F2-51`–`55`, **`F2-63`–`F2-84`** | Phase 2 Sprints 1–8 Core Platform + Full AI & Accessibility Track |
+| **Inayat Ullah** | **Sole Lead for Architecture & Design, All Development (Backend + Frontend), PostgreSQL, Security, WebAuthn, Blind Crypto, All AI Features (`ADR-021`: TTS/STT/Constrained Brain/Chatbot), Tactile Navigation (`ADR-022`), & GitHub Releases** | `F2-47`, `F2-51`–`55`, **`F2-63`–`F2-89`** | Phase 2 Sprints 1–8 Core Platform + Full AI & Accessibility Track |
 | **UZAIR AMIN** | FYP Document Creation & Updating (Sir Asif Subhani Template formatting & embedding rendered diagrams) | `F2-43`, `F2-45`, `F2-46` | FYP Thesis / Final Documentation Formatting |
 
 ---
@@ -93,11 +93,11 @@
 | `EVOT-66` | `EPIC-BIOMETRIC` | Hard 5-Min Voter Session Timer, Anonymous Per-Assembly Stage Funnel (`NULL/DRAFT/CONFIRMED/CAST`) & `409 BOTH_VOTES_ALREADY_CAST` Guards | Sprint 7B | Inayat Ullah | **`DONE`** *(Verified in `test_full_e2e_integration.py` & `AdminResultsPage` 2026-12-15)* | **`F2-82`** |
 | `EVOT-67` | `EPIC-VOTING` | Server-Side Per-`VoterSession` Cryptographically Randomized NA/PA Candidate Ordering & `1..N` Numbering | Sprint 7B | Inayat Ullah | **`DONE`** *(Verified in `test_full_e2e_integration.py` & `AuthenticatedVotingBooth` 2026-12-15)* | **`F2-83`** |
 | `EVOT-76`–`81` | Frontend & UX | Post-Core Frontend Polish (Volume/Mute/Brightness Shortcuts, Live STT Error Backoff, Clean Errors, Dynamic Year, Generic CNIC Placeholder & Strict Validation) | Sprint 7B/8 | Inayat Ullah | **`DONE`** *(Verified live in browser 2026-12-15)* | **`F2-84`** |
-| `EVOT-83` | Admin UX | Themed Radix Confirm/Cancel Modals replacing browser default `confirm()` on Admin Suspend/Close/Deceased/Revoke actions | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-85`)* |
-| `EVOT-84` | `EPIC-AUTH` | Maker-Checker Approval Queue for `ELECTION_MANAGER` changes + `SUPER_ADMIN`/`CREATOR_SUPERUSER` full Add/Modify/Delete control on electoral master models (blocking `ELECTION_MANAGER` from adding/modifying/deleting Citizens/Voters) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-86`)* |
-| `EVOT-85` | `EPIC-IMPORT` | Political Party Flag & Electoral Symbol Image/SVG Upload (Backend multipart + Admin UI + Voter Booth rendering) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-87`)* |
-| `EVOT-86` | Admin UX | Row-Click Side Detail Inspector Drawer across ALL Admin tables (full fields, relations, audit attribution & actions) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-88`)* |
-| `EVOT-87` | QA / Imports | Live Admin UI CSV Upload, Validation, `ImportRowError` Inspector & Promotion E2E QA across all 7 dataset types | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-89`)* |
+| `EVOT-83` | Admin UX | Themed Radix Confirm/Cancel Modals replacing browser default `confirm()` on Admin Suspend/Close/Deceased/Revoke actions | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-85`** |
+| `EVOT-84` | `EPIC-AUTH` | Maker-Checker Approval Queue for `ELECTION_MANAGER` changes + `SUPER_ADMIN`/`CREATOR_SUPERUSER` full Add/Modify/Delete control on electoral master models (blocking `ELECTION_MANAGER` from adding/modifying/deleting Citizens/Voters) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-86`** |
+| `EVOT-85` | `EPIC-IMPORT` | Political Party Flag & Electoral Symbol Image/SVG Upload (Backend multipart + Admin UI + Voter Booth rendering) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-87`** |
+| `EVOT-86` | Admin UX | Row-Click Side Detail Inspector Drawer across ALL Admin tables (full fields, relations, audit attribution & actions) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-88`** |
+| `EVOT-87` | QA / Imports | Live Admin UI CSV Upload, Validation, `ImportRowError` Inspector & Promotion E2E QA across all 7 dataset types | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-89`** |
 | `EVOT-88` | `EPIC-AI` | TTS, STT & AI Brain/Chatbot Overhaul (low-latency uninterrupted Urdu/English TTS, real backend `faster-whisper` STT fallback, tuned Tier-2 Ollama/Gemini conversational bilingual AI within system context) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-90`)* |
 | `US-016` | `EPIC-DEFERRED` | Non-Disabled General Voter Support (`is_disabled = False`) | Post-MVP (`Deferred`) | Inayat Ullah | `DEFERRED` | *Deferred Backlog* |
 
