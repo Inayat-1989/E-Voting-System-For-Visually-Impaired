@@ -182,7 +182,28 @@
 
 ---
 
-## Epic 7: Deferred Backlog (`EPIC-DEFERRED` — Post-MVP)
+## Epic 7: Sprint 8 Admin Governance, Maker-Checker Approvals & Media Enhancements (`EPIC-GOV` — `TO DO`)
+
+### US-019: Revised Role Governance, Maker-Checker Approval Queue & Creator/Super-Admin Master Data Control
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Creator Superuser` / `Super Admin` / `Election Manager`
+- **Story**: As the `CREATOR_SUPERUSER` / `SUPER_ADMIN`, I want to block normal `ELECTION_MANAGER` admins from adding, modifying, or deleting Citizens or Voters, route any `ELECTION_MANAGER` additions/edits on Elections, Parties, Symbols, Candidates, Constituencies, or Polling Stations through a mandatory **Approval Queue** before taking effect, and allow `CREATOR_SUPERUSER` / `SUPER_ADMIN` full direct add/modify/delete authority on electoral master records so invalid or tampering data can never enter an election unapproved.
+- **Acceptance Criteria**:
+  1. `ELECTION_MANAGER` cannot add, edit, or delete `NadraCitizen` or `Voter` records directly.
+  2. `ELECTION_MANAGER` additions/edits on Elections, Political Parties, Electoral Symbols, Candidates, Constituencies, and Polling Stations create a pending approval request rather than mutating production tables immediately.
+  3. `SUPER_ADMIN` / `CREATOR_SUPERUSER` can review, approve, or reject pending change requests and can directly add, modify, or delete/archive electoral master models (while preserving `AnonymousBallot` immutability).
+
+### US-020: Party Flag & Symbol Image/SVG Uploads, Themed Confirm Modals & Row-Click Detail Drawers
+- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Admin` / `Visually Impaired Voter`
+- **Story**: As an administrator, I want to upload image or SVG files for Political Party Flags and Electoral Symbols, click any row in any Admin table to open a full-detail side drawer, and confirm destructive/lifecycle actions (Suspend, Close, Mark Deceased, Revoke) inside a themed Confirm/Cancel modal rather than default browser alerts.
+- **Acceptance Criteria**:
+  1. Admin Portal supports uploading PNG/JPEG/SVG Party Flags and Electoral Symbols and renders them cleanly in Admin tables and on Voter Booth NA/PA ballots.
+  2. Zero browser default `window.confirm` / `alert` popups remain anywhere in the Admin Portal; all confirmations use our Unified Civic Emerald themed Radix modal.
+  3. Clicking any data row across all Admin tables opens a slide-over side detail drawer displaying complete metadata, relations, audit fields, and permitted actions.
+  4. All 7 CSV import flows (`NADRA_CITIZENS`, `CONSTITUENCIES`, `BLOCK_MAPPINGS`, `PARTIES`, `CANDIDATES`, `POLLING_STATIONS`, `SERIAL_RANGES`) are verified live end-to-end through the Admin UI.
+
+---
+
+## Epic 8: Deferred Backlog (`EPIC-DEFERRED` — Post-MVP)
 
 ### US-016: Non-Disabled General Voter Support (`DEFERRED`)
 - **Status**: `DEFERRED` | **Priority**: `Later`
