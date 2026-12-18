@@ -3,8 +3,8 @@
 > **Single-View Scrum & Jira Sync Ledger**
 > - **Jira Site**: `umt-team-qmuvu6ri.atlassian.net`
 > - **Project**: `FYP 2026` | **Key**: **`F2`** | **Board**: `F2 board` (ID: `2`)
-> - **Last Synced with Live Jira**: 2026-12-15
-> - **Authoritative Source of Truth**: Our locked architectural decisions ([AGREED_DECISIONS.md](AGREED_DECISIONS.md), `ADR-011`–`ADR-022`) govern all sprint scope, stories, and tasks. Existing fast-paced historical Jira cards (`F2-12`–`F2-55`) are preserved for audit continuity and reconciled below alongside live Phase 2 stories (`F2-63`–`F2-80`).
+> - **Last Synced with Live Jira**: 2026-12-18
+> - **Authoritative Source of Truth**: Our locked architectural decisions ([AGREED_DECISIONS.md](AGREED_DECISIONS.md), `ADR-011`–`ADR-024`) govern all sprint scope, stories, and tasks. Existing fast-paced historical Jira cards (`F2-12`–`F2-55`) are preserved for audit continuity and reconciled below alongside live Phase 2 stories (`F2-63`–`F2-89`).
 
 ---
 
@@ -93,12 +93,16 @@
 | `EVOT-66` | `EPIC-BIOMETRIC` | Hard 5-Min Voter Session Timer, Anonymous Per-Assembly Stage Funnel (`NULL/DRAFT/CONFIRMED/CAST`) & `409 BOTH_VOTES_ALREADY_CAST` Guards | Sprint 7B | Inayat Ullah | **`DONE`** *(Verified in `test_full_e2e_integration.py` & `AdminResultsPage` 2026-12-15)* | **`F2-82`** |
 | `EVOT-67` | `EPIC-VOTING` | Server-Side Per-`VoterSession` Cryptographically Randomized NA/PA Candidate Ordering & `1..N` Numbering | Sprint 7B | Inayat Ullah | **`DONE`** *(Verified in `test_full_e2e_integration.py` & `AuthenticatedVotingBooth` 2026-12-15)* | **`F2-83`** |
 | `EVOT-76`–`81` | Frontend & UX | Post-Core Frontend Polish (Volume/Mute/Brightness Shortcuts, Live STT Error Backoff, Clean Errors, Dynamic Year, Generic CNIC Placeholder & Strict Validation) | Sprint 7B/8 | Inayat Ullah | **`DONE`** *(Verified live in browser 2026-12-15)* | **`F2-84`** |
-| `EVOT-83` | Admin UX | Themed Radix Confirm/Cancel Modals replacing browser default `confirm()` on Admin Suspend/Close/Deceased/Revoke actions | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-85`** |
-| `EVOT-84` | `EPIC-AUTH` | Maker-Checker Approval Queue for `ELECTION_MANAGER` changes + `SUPER_ADMIN`/`CREATOR_SUPERUSER` full Add/Modify/Delete control on electoral master models (blocking `ELECTION_MANAGER` from adding/modifying/deleting Citizens/Voters) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-86`** |
-| `EVOT-85` | `EPIC-IMPORT` | Political Party Flag & Electoral Symbol Image/SVG Upload (Backend multipart + Admin UI + Voter Booth rendering) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-87`** |
-| `EVOT-86` | Admin UX | Row-Click Side Detail Inspector Drawer across ALL Admin tables (full fields, relations, audit attribution & actions) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-88`** |
-| `EVOT-87` | QA / Imports | Live Admin UI CSV Upload, Validation, `ImportRowError` Inspector & Promotion E2E QA across all 7 dataset types | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** | **`F2-89`** |
-| `EVOT-88` | `EPIC-AI` | TTS, STT & AI Brain/Chatbot Overhaul (low-latency uninterrupted Urdu/English TTS, real backend `faster-whisper` STT fallback, tuned Tier-2 Ollama/Gemini conversational bilingual AI within system context) | Sprint 8 (Next) | Inayat Ullah | **`TO DO`** *(Pending Jira creation)* | *Next (`F2-90`)* |
+| `EVOT-83` | Admin UX | Themed Radix Confirm/Cancel Modals replacing browser default `confirm()` on Admin Suspend/Close/Deceased/Revoke actions | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified 2026-12-18)* | **`F2-85`** |
+| `EVOT-84` | `EPIC-AUTH` | `ADR-024` Maker-Checker 4-Eyes Approval Queue (`SUPER_ADMIN`-only approvals, zero self-approval), Tier-C soft-delete, Approval-Triggered Election Seal + `EligibleVoterSnapshot`, SHA-256 `AnonymousBallot` hash chain + PG16 immutability triggers, and 4-Way Conservation Audit & certification gate | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified on PG16 2026-12-18)* | **`F2-86`** |
+| `EVOT-85` | `EPIC-IMPORT` | Political Party Flag & Electoral Symbol Image/SVG Upload (Backend multipart + Admin UI + Voter Booth rendering + custom crisp Pakistani electoral symbol SVGs) | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified 2026-12-18)* | **`F2-87`** |
+| `EVOT-86` | Admin UX | Row-Click Side Detail Inspector Drawer across ALL Admin tables (full fields, relations, audit attribution & actions) | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified 2026-12-18)* | **`F2-88`** |
+| `EVOT-87` | QA / Imports | Live Admin UI CSV Upload, Validation, `ImportRowError` Inspector & Promotion E2E QA across all 7 dataset types | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified 2026-12-18)* | **`F2-89`** |
+| `EVOT-88` | `EPIC-AI` | Single-voice neural TTS (`ur-PK-UzmaNeural`/`en-GB-SoniaNeural`, `v3:` cache), 4-Priority × 3-Persistence queue with non-interruptible sequential CNIC digits + 2.5s interruptible full-CNIC read-back, 2-stage narration across all 7 screens, Headphone Full-Duplex Barge-In STT, live `gemini-3.5-flash-lite` + local Ollama `qwen2.5:1.5b` failover, universal always-available command executor, bilingual error catalog, and unified Gulzar Nastaliq font | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified on PG16 & Live Browser QA 2026-12-18)* | *Synced* |
+| `EVOT-89` | Admin UX | Surface Admin Drawer/Modal form & API errors directly inside the open drawer/modal | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified 2026-12-18)* | *Synced* |
+| `EVOT-90` | `EPIC-IMPORT` | Dedicated `BlockSerialAssignment` Registry Model with composite unique `(block_code, serial_number)` + `citizen` FK across UI & NADRA CSV | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified on PG16 2026-12-18)* | *Synced* |
+| `EVOT-91` | Booth UX | Zero-shift responsive `BoothHeader` + authentic Pakistan Flag emblem + 10-minute default Voter Session Timer | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified Live Browser QA 2026-12-18)* | *Synced* |
+| `EVOT-92` | `EPIC-VOTING` | Vote-Status-Driven Auto-Resume & Smart Step Routing based on live NA/PA vote status | Sprint 8 | Inayat Ullah | **`DONE`** *(Verified 2026-12-18)* | *Synced* |
 | `US-016` | `EPIC-DEFERRED` | Non-Disabled General Voter Support (`is_disabled = False`) | Post-MVP (`Deferred`) | Inayat Ullah | `DEFERRED` | *Deferred Backlog* |
 
 ---
@@ -114,7 +118,11 @@
     - `EVOT-85`: Political Party Flag & Electoral Symbol Image/SVG Upload (Backend + Admin UI + Voter Booth rendering).
     - `EVOT-86`: Row-Click Side Detail Inspector Drawer across ALL Admin tables.
     - `EVOT-87`: Live Admin UI CSV Upload, Validation, `ImportRowError` Inspector & Promotion E2E QA across all 7 dataset types.
-    - `EVOT-88`: TTS, STT & AI Brain/Chatbot Overhaul (low-latency reliable Urdu/English TTS, offline `faster-whisper` STT fallback, tuned Tier-2 Ollama/Gemini conversational bilingual AI).
+    - `EVOT-88`: Snappy Single-Voice Self-Healing Auto-Active TTS & Mic on Every Page (zero random voice switching, never silently stopping), Accurate STT with Barge-In/Interruption, Action-First Screen-Aware Voice Routing (spoken numbers/commands like cancel/delete/remove/go-back execute directly on current screen—e.g. CNIC input or NA/PA candidate pick—instead of printing in chat), and Always-On Background AI Assistant (pre-configured rules first, else real user-provided ChatGPT/Gemini API-key LLM strictly grounded in system knowledge/context).
+    - `EVOT-89`: Admin Drawer/Modal Error Surfacing (show form & API errors inside the open drawer/modal rather than behind the backdrop on the background page).
+    - `EVOT-90`: Dedicated `BlockSerialAssignment` Registry Model (`(block_code, serial_number)` composite unique key + `citizen` FK) enforcing strict per-block serial number uniqueness alongside global CNIC uniqueness with fast indexed queries.
+    - `EVOT-91`: Single-Row Non-Wrapping `BoothHeader` on Urdu↔English language toggle + Longer Voter Session Timer (increase default from 5m to ~10m).
+    - `EVOT-92`: Vote-Status-Driven Auto-Resume & Smart Step Routing (automatically resume returning/back-navigating voters at the exact right page based on live NA/PA vote status instead of restarting from the basic start).
   - **UZAIR AMIN**: `F2-43`/`45`/`46` (Document re-formatting + embedding rendered C4/ERD/Sequence diagrams from `docs/diagrams/`).
 
 ### Definition of Done (Mandatory Before Moving Any Card to `Done`)

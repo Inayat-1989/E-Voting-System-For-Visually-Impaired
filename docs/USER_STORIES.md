@@ -182,10 +182,10 @@
 
 ---
 
-## Epic 7: Sprint 8 Admin Governance, Maker-Checker Approvals & Media Enhancements (`EPIC-GOV` — `TO DO`)
+## Epic 7: Sprint 8 Admin Governance, Maker-Checker Approvals, Media & AI/Voice Overhaul (`EPIC-GOV` — `DONE`)
 
-### US-019: Revised Role Governance, Maker-Checker Approval Queue & Creator/Super-Admin Master Data Control
-- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Creator Superuser` / `Super Admin` / `Election Manager`
+### US-019: Revised Role Governance, Maker-Checker Approval Queue & 4-Way Conservation Audit (`ADR-024`)
+- **Status**: `DONE` *(Verified on PG16 2026-12-18)* | **Priority**: `Must Have` | **Role**: `Creator Superuser` / `Super Admin` / `Election Manager`
 - **Story**: As the `CREATOR_SUPERUSER` / `SUPER_ADMIN`, I want to block normal `ELECTION_MANAGER` admins from adding, modifying, or deleting Citizens or Voters, route any `ELECTION_MANAGER` additions/edits on Elections, Parties, Symbols, Candidates, Constituencies, or Polling Stations through a mandatory **Approval Queue** before taking effect, and allow `CREATOR_SUPERUSER` / `SUPER_ADMIN` full direct add/modify/delete authority on electoral master records so invalid or tampering data can never enter an election unapproved.
 - **Acceptance Criteria**:
   1. `ELECTION_MANAGER` cannot add, edit, or delete `NadraCitizen` or `Voter` records directly.
@@ -193,21 +193,40 @@
   3. `SUPER_ADMIN` / `CREATOR_SUPERUSER` can review, approve, or reject pending change requests and can directly add, modify, or delete/archive electoral master models (while preserving `AnonymousBallot` immutability).
 
 ### US-020: Party Flag & Symbol Image/SVG Uploads, Themed Confirm Modals & Row-Click Detail Drawers
-- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Admin` / `Visually Impaired Voter`
+- **Status**: `DONE` *(Verified 2026-12-18)* | **Priority**: `Must Have` | **Role**: `Admin` / `Visually Impaired Voter`
 - **Story**: As an administrator, I want to upload image or SVG files for Political Party Flags and Electoral Symbols, click any row in any Admin table to open a full-detail side drawer, and confirm destructive/lifecycle actions (Suspend, Close, Mark Deceased, Revoke) inside a themed Confirm/Cancel modal rather than default browser alerts.
 - **Acceptance Criteria**:
   1. Admin Portal supports uploading PNG/JPEG/SVG Party Flags and Electoral Symbols and renders them cleanly in Admin tables and on Voter Booth NA/PA ballots.
   2. Zero browser default `window.confirm` / `alert` popups remain anywhere in the Admin Portal; all confirmations use our Unified Civic Emerald themed Radix modal.
   3. Clicking any data row across all Admin tables opens a slide-over side detail drawer displaying complete metadata, relations, audit fields, and permitted actions.
-  4. All 7 CSV import flows (`NADRA_CITIZENS`, `CONSTITUENCIES`, `BLOCK_MAPPINGS`, `PARTIES`, `CANDIDATES`, `POLLING_STATIONS`, `SERIAL_RANGES`) are verified live end-to-end through the Admin UI.
+  4. Whenever any Admin side drawer or modal is open, form validation and API errors render clearly **inside that open drawer/modal** (never obscured on the background page behind the overlay).
+  5. All 7 CSV import flows (`NADRA_CITIZENS`, `CONSTITUENCIES`, `BLOCK_MAPPINGS`, `PARTIES`, `CANDIDATES`, `POLLING_STATIONS`, `SERIAL_RANGES`) are verified live end-to-end through the Admin UI.
 
-### US-021: Production-Grade TTS, STT & Conversational Bilingual AI Overhaul (`EVOT-88`)
-- **Status**: `CONFIRMED` | **Priority**: `Must Have` | **Role**: `Completely Blind Voter`
-- **Story**: As a completely blind voter using the booth in Urdu or English, I want fast, glitch-free TTS playback, accurate live speech recognition (including offline fallback), and a genuinely intelligent, system-grounded bilingual AI assistant so that voice interaction works smoothly and reliably throughout the entire voting journey.
+### US-021: Production-Grade TTS, Accurate STT with Barge-In, Action-First Voice Routing & Always-On ChatGPT/Gemini AI Assistant (`EVOT-88`)
+- **Status**: `DONE` *(Verified on PG16 & Live Browser QA 2026-12-18)* | **Priority**: `Must Have` | **Role**: `Completely Blind Voter`
+- **Story**: As a completely blind voter using the booth in Urdu or English, I want to be able to speak and immediately interrupt TTS at any time with accurate speech recognition, have spoken numbers and control phrases (`cancel`, `delete`, `remove`, `go back`, etc.) directly execute the right action on the current screen (such as entering CNIC digits on verification or selecting a candidate on NA/PA ballots) rather than being printed in chat, and have an always-on background AI assistant (backed by pre-configured answers plus a real user-provided ChatGPT or Gemini API key grounded in the system knowledge/context files) continuously guide and give me feedback.
 - **Acceptance Criteria**:
-  1. TTS plays smoothly with low latency, reliable pre-warmed caching (evaluating local Piper alongside `edge-tts`), and zero clipped/dropped audio on rapid input.
-  2. Live STT accurately captures Urdu, Roman Urdu, and English numbers, CNICs, and booth commands, backed by a real local `faster-whisper` endpoint (`POST /api/v1/ai/stt/`) when browser `SpeechRecognition` is unreliable or unavailable.
-  3. Tier-2 conversational AI (`Ollama` / `Gemini Flash` via `.env`) handles natural multi-turn questions strictly grounded in the E-Voting system context while enforcing non-partisan refusals and zero ballot transcript logging (`ADR-012` / `ADR-021`).
+  1. **True Barge-In & Accurate STT**: Voter speech immediately interrupts active TTS playback cleanly; STT accurately captures English, Urdu, and Roman Urdu speech (backed by `faster-whisper` at `POST /api/v1/ai/stt/` when browser `SpeechRecognition` is inaccurate or drops).
+  2. **Action-First Screen-Aware Voice Routing**: Speech containing digits/numbers or control commands (`cancel`, `delete`, `remove`, `clear`, `go back`, `confirm`, `repeat`, etc.) is NEVER dumped into chat — it inspects the current active screen and performs the action directly (e.g., inserting spoken digits into `#voter-cnic-entry` on login/verification; selecting candidate `N` on NA/PA ballot screens; deleting/canceling/going back on the active screen).
+  3. **Always-On Background AI Assistant**: The AI assistant runs continuously in the background (never turned off) to guide and provide spoken feedback to the voter across every screen.
+  4. **2-Tier Pre-Configured + Real LLM Routing (ChatGPT / Gemini API Key)**: If a voter question matches curated pre-configured system answers (`voting_rules.json` / `screen_policies.json`), it responds immediately; otherwise it forwards the query to a real connected **ChatGPT (OpenAI) or Gemini API** LLM (configured via `.env` using the user's free API key) strictly grounded in the E-Voting system context/knowledge files, enforcing non-partisan refusals and zero ballot transcript logging (`ADR-012` / `ADR-021`).
+  5. **Consistent Fast Single-Voice & Self-Healing Auto-Active TTS/Mic**: Lock one consistent voice per language (never randomly hopping between neural and SAPI voices) at a natural snappy default pace, and automatically initialize/recover BOTH TTS audio and Microphone on every page/screen transition so voice guidance never silently stops or leaves a voter stranded.
+
+### US-022: Dedicated Per-Block Assigned Serial Number Registry & Uniqueness Enforcement (`EVOT-90`)
+- **Status**: `DONE` *(Verified on PG16 2026-12-18)* | **Priority**: `Must Have` | **Role**: `System` / `Admin`
+- **Story**: As a system architect, I want a dedicated `BlockSerialAssignment` registry model storing `(block_code, serial_number, citizen_id)` with a composite unique key on `(block_code, serial_number)` so that CNIC remains globally unique across all citizens while each `serial_number` is strictly unique within a single census block with fast indexed queries of all assigned serial numbers.
+- **Acceptance Criteria**:
+  1. `BlockSerialAssignment` enforces a PostgreSQL composite unique constraint on `(block_code, serial_number)` and stores the assigned `citizen` reference (1-to-1 / FK).
+  2. Creating or updating a citizen (or validating/promoting a `NADRA_CITIZENS` CSV) atomically registers/updates the `(block_code, serial_number, citizen)` entry and rejects any duplicate `(block_code, serial_number)` with a clear `409 Conflict` (`DUPLICATE_BLOCK_SERIAL_NUMBER`) error surfaced inside the open Admin drawer or `ImportRowError`.
+  3. Assigned serial numbers per block can be queried cleanly and quickly for Admin inspection and duplicate prevention without scanning full voter tables.
+
+### US-023: Non-Wrapping Booth Header, Comfortable Session Duration & Vote-Status Auto-Resume (`EVOT-91`, `EVOT-92`)
+- **Status**: `DONE` *(Verified Live Browser QA 2026-12-18)* | **Priority**: `Must Have` | **Role**: `Completely Blind Voter`
+- **Story**: As a visually impaired voter switching between Urdu and English or returning after an interruption/logout, I want the top navigation bar to stay strictly on a single line without wrapping, have sufficient session time to vote comfortably, and automatically resume at the exact right step based on my NA/PA vote status rather than restarting from scratch.
+- **Acceptance Criteria**:
+  1. Switching between Urdu and English (`Tab`) keeps `BoothHeader` locked on a single horizontal row with zero wrapping onto a second line on standard laptop viewports.
+  2. Default voter session timeout is increased (e.g. 10 minutes, configurable via `.env`) so blind voters have comfortable time without rushing.
+  3. On login/mount or navigation back, the booth checks live NA/PA vote status and jumps directly to the voter's exact pending step (e.g., directly to PA Ballot if NA is already `CAST`; never forcing the voter back to the basic start).
 
 ---
 

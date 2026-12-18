@@ -40,6 +40,8 @@ services:
       dockerfile: Dockerfile
       target: development
     container_name: evoting-backend
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     env_file:
       - ./.env
     environment:
@@ -72,6 +74,8 @@ services:
       dockerfile: Dockerfile
       target: development
     container_name: evoting-celery
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     env_file:
       - ./.env
     environment:
