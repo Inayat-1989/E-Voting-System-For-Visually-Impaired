@@ -1,29 +1,31 @@
 flowchart LR
     subgraph Client["Client Browser (Laptop / Kiosk — Standard Keyboard + Headphones)"]
-        VoterUI["Accessible Voting Booth UI<br/>(React+TS, WebAuthn, RSA Blinding, Web Speech EN/UR TTS+STT,<br/>5-Zone Corner/Center Tactile Keys, Wake-Word Chatbot)"]
-        AdminUI["Admin Portal UI<br/>(3-Layer Login, CSV Errors, Data Explorer, Results)"]
-        WebAuthnAPI["Browser WebAuthn API<br/>(Hardware Fingerprint Sensor)"]
+        VoterUI["Accessible Voter Booth UI\n(React 19 + TS, WebAuthn, RSA Blinding,\nSingle-Voice Neural EN/UR TTS, Echo-Safe/Barge-In STT,\n5-Zone Tactile Keys, Wake-Word Chatbot)"]
+        AdminUI["Admin Portal UI (React.lazy 12 Routes)\n(3-Layer Login, Maker-Checker Queue, CSV Errors,\nParty/Symbol Media Upload, 4-Way Conservation)"]
+        WebAuthnAPI["Browser WebAuthn API\n(Platform Fingerprint Sensor)"]
     end
 
-    subgraph Backend["Docker Compose Local Network (100% Local Laptop)"]
-        DRF["Django 6 + DRF Modular Monolith<br/>(REST API + TimedVoterSessionMiddleware + ai_assistant)"]
-        AIProvider["Swappable AI Brain Provider<br/>(Local Ollama qwen2.5 / Optional Gemini Flash via .env)"]
-        PG[("PostgreSQL 16<br/>(Authoritative State, Constraints, Audit Fields)")]
-        Redis[("Redis 7<br/>(Cache, Challenge TTL, Celery Broker)")]
-        Celery["Celery Worker<br/>(Async CSV Validation / Promotion / OTP)"]
-        Mailpit["Mailpit SMTP & Web UI (:8025)<br/>(Local Email OTP Capture)"]
-        Media[("Local Server Volume<br/>(Permanent CSV Archive & Symbol Images)")]
+    subgraph Backend["Docker Compose Local Stack (compose.yaml)"]
+        DRF["Django 6.1.3 + DRF 3.18.3 Modular Monolith\n(14 Apps, /api/v1/, TimedVoterSessionMiddleware)"]
+        AIProvider["Tier-2 AI Provider (Zero-PII)\n(Gemini 3.5 Flash-Lite Primary -> Local Ollama qwen2.5:1.5b)"]
+        PG[("PostgreSQL 16\n(37 Tables, Partial Indexes, BEFORE UPDATE/DELETE Triggers)")]
+        Redis[("Redis 7\n(DRF Throttles, Challenge TTL, Celery Broker)")]
+        Celery["Celery 5.6.2 Worker\n(Async CSV Validation / Promotion / OTP)"]
+        Mailpit["Mailpit SMTP & Web UI (:1025 / :8025)\n(Local Layer-2 Admin Email OTP)"]
+        PrivCSV[("PRIVATE_IMPORTS_ROOT\n(Permanent SHA-256 CSV Archive, SUPER_ADMIN+ Download)")]
+        Media[("Public Media & TTS Cache Volume\n(Party Flags, Symbol SVGs, 125 v3 Neural TTS Clips)")]
     end
 
     VoterUI <-->|"WebAuthn Challenge / Assertion"| WebAuthnAPI
-    VoterUI -->|"REST /api/v1/ (Voting, AI Brain, Chatbot)"| DRF
-    AdminUI -->|"REST /api/v1/"| DRF
-    DRF -->|"Stateless Constrained JSON Intent / Rules"| AIProvider
-    DRF -->|"ACID SQL / Row Locks"| PG
-    DRF -->|"Challenges / Broker"| Redis
-    DRF -->|"Save CSV Path & Symbols"| Media
+    VoterUI -->|"REST /api/v1/ (Voting, TTS, /ai/route/)"| DRF
+    AdminUI -->|"REST /api/v1/ (Governance, Imports, Results)"| DRF
+    DRF -->|"Stateless Constrained JSON Intent"| AIProvider
+    DRF -->|"ACID SQL / Row Locks / Triggers"| PG
+    DRF -->|"Throttles / Broker"| Redis
+    DRF -->|"Retain Raw CSVs"| PrivCSV
+    DRF -->|"Serve Media & Cached MP3"| Media
     Celery -->|"Consume Tasks"| Redis
     Celery -->|"Stage / Promote CSV Rows"| PG
-    Celery -->|"Read Archived CSVs"| Media
+    Celery -->|"Read Archived CSVs"| PrivCSV
     Celery -->|"Send OTP Email"| Mailpit
     DRF -->|"Sync OTP Fallback"| Mailpit

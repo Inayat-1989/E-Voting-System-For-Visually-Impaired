@@ -1,19 +1,21 @@
 flowchart TD
-    API["DRF Routers + TimedVoterSessionMiddleware"]
-    Core["core<br/>(AuditTrackedModel: created_by/updated_by, Validators, Exceptions)"]
-    Accounts["accounts<br/>(4 Admin Roles, Password+OTP+PIN)"]
-    Voters["voters<br/>(NadraCitizen, Per-Election Voter, WebAuthn on Citizen)"]
-    Elections["elections<br/>(Lifecycle, Configurable Lead Time, Strict NA/PA Gate)"]
-    Geo["constituencies & polling<br/>(NA/PA, BlockMappings, SerialRanges)"]
-    Candidates["candidates<br/>(Parties, Symbols + Bilingual TTS Metadata, Nominations)"]
-    Imports["imports<br/>(CSV-only Upload, Permanent Path+SHA256, Row Errors)"]
-    Crypto["cryptography<br/>(RSA Blind-Sign Keys & Verifier)"]
-    Voting["voting & ballots<br/>(Participation Lock, AnonymousBallot)"]
-    Results["results<br/>(Tallies & Strict Reconciliation)"]
-    AI["ai_assistant (ADR-021/022)<br/>(Bilingual EN/UR Fast-Path + Ollama/Gemini Brain,<br/>Wake-Word Chatbot, Tactile navigation_hints, Zero Ballot Logging)"]
-    Audit["audit<br/>(Immutable AuditEvent Log)"]
+    API["DRF SimpleRouter (/api/v1/) + TimedVoterSessionMiddleware + RequestIDMiddleware"]
+    Core["core\n(UUIDTimeStampedModel, AuditTrackedModel, SoftDeletableAuditModel,\nNonDeletableModel, ImmutableModel, Exceptions, Resilience)"]
+    Accounts["accounts\n(4-Tier RBAC, Password+OTP+PIN, 15m/8h AdminSession)"]
+    Governance["governance (ADR-024)\n(ChangeApprovalRequest, 8-Type Maker-Checker 4-Eyes Queue)"]
+    Voters["voters\n(NadraCitizen, BlockSerialAssignment, BiometricCredential,\nWebAuthnChallenge, Voter, VoterPollingAssignment, Neural TTS)"]
+    Elections["elections\n(Election 8-State Lifecycle, ElectionEvent, EligibleVoterSnapshot,\nStrict Blocking NA-vs-PA Reconciliation, Single-OPEN Lock)"]
+    Geo["constituencies & polling\n(Constituency, BlockCode, ElectionBlockMapping,\nPollingStation, Non-Overlapping SerialRanges)"]
+    Candidates["candidates\n(PoliticalParty, ElectoralSymbol PNG/SVG + Bilingual TTS, Candidate)"]
+    Imports["imports\n(7 CSV Types, PRIVATE_IMPORTS_ROOT + SHA-256, ImportRowError)"]
+    BlindCrypto["blind_crypto\n(Per-Constituency 2048-Bit RSA ConstituencySigningKey + Verifier)"]
+    Voting["voting\n(VoterSession, BallotStyle, VotingParticipation, BallotIssuance,\nAnonymousBallot SHA-256 Hash Chain + PG16 Triggers)"]
+    Results["results\n(CandidateTally, ConstituencyResult, Live Turnout,\n409 Open Embargo, 4-Way Conservation Audit)"]
+    AI["ai_assistant (ADR-021/022 — Stateless, 0 DB Tables)\n(POST /ai/route/, Tier-1 <5ms Fast-Path, Gemini 3.5 + Ollama qwen2.5,\nScoped Chatbot, Zero Ballot Transcript Persistence)"]
+    Audit["audit\n(Immutable AuditEvent + PG16 BEFORE UPDATE/DELETE Trigger)"]
 
     API --> Accounts
+    API --> Governance
     API --> Voters
     API --> Elections
     API --> Imports
@@ -22,22 +24,31 @@ flowchart TD
     API --> AI
 
     Accounts --> Core
+    Governance --> Core
     Elections --> Core
     Geo --> Core
     Candidates --> Core
     Voters --> Core
     Imports --> Core
+    BlindCrypto --> Core
+    Voting --> Core
+    Results --> Core
 
+    Governance --> Elections
+    Governance --> Geo
+    Governance --> Candidates
+    Governance --> Audit
     Imports --> Voters
     Imports --> Geo
     Imports --> Candidates
+    Imports --> Audit
     Voters --> Geo
     Elections --> Geo
     Elections --> Results
-    Voting --> Crypto
+    Voting --> BlindCrypto
     Voting --> Elections
     Voting --> Voters
     Results --> Voting
+    Results --> Elections
     Accounts --> Audit
     Elections --> Audit
-    Imports --> Audit

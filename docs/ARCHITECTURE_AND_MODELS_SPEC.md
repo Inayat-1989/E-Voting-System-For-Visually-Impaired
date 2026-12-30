@@ -1,6 +1,6 @@
 # Architecture, Database Schema, Components & C4 Diagrams
 
-> Living technical specification reflecting all **locked** architectural decisions (`ADR-011`..`ADR-023`) and baseline architecture.
+> Living technical specification reflecting all **locked** architectural decisions (`ADR-011`..`ADR-024`) and the verified Sprint 1–8 implementation (42 model classes: 5 abstract in `core`, 37 concrete tables across 12 apps, plus stateless `ai_assistant`).
 > See [PRODUCTION_ENGINEERING_STANDARDS.md](PRODUCTION_ENGINEERING_STANDARDS.md) for the binding layered architecture, pagination, resilience, rollback, and Admin analytics contract (`ADR-023`).
 
 ---
@@ -9,14 +9,14 @@
 
 | Layer | Choice | Purpose |
 |---|---|---|
-| **Backend Framework** | Python 3.13 / Django 6.x / Django REST Framework | Modular monolith REST API (`/api/v1/`) |
-| **Frontend & Voice UI** | React 19 + Vite + TypeScript + Browser Web Speech API | Admin Portal + Headphone-Guided Accessible Voting Booth + Tactile Corner/Standard-Keyboard Navigation (`ADR-022`) + Wake-Word Chatbot |
-| **AI Brain & Voice (ADR-021)** | Pluggable `ai_assistant` app: Deterministic Fast-Path + Ollama (`qwen2.5:1.5b/3b`) / Gemini Flash + `faster-whisper` / Web Speech STT + Web Speech / Piper TTS | Seamless bilingual English + Urdu constrained intent routing, numbered voice voting, and scoped voice assistant (1-line `.env` provider swap) |
-| **Database** | PostgreSQL 16+ (`psycopg`) | ACID transactions, exclusion/unique constraints, row locks (`SELECT FOR UPDATE`) |
-| **Biometrics** | WebAuthn / FIDO2 (`py_webauthn`) | Laptop fingerprint sensor enrollment & discoverable/targeted verification |
-| **Ballot Cryptography** | `cryptography` (RSA Blind Signatures + SHA-256) | Unlinkable one-time ballot authorization & anonymous verification |
-| **Async, Cache & Mail** | Redis + Celery + **Mailpit** | Async CSV validation/promotion & offline-ready local Email OTP testing (optional SMTP via `.env`) |
-| **Local File Storage** | Docker Local Volume / Filesystem | Permanent retention of uploaded CSVs (with path + SHA-256) & symbol images (no AWS/S3) |
+| **Backend Framework** | Python 3.13 / Django 6.1.3 / Django REST Framework 3.18.3 | Modular monolith REST API (14 apps under `/api/v1/`) |
+| **Frontend & Voice UI** | React 19 + Vite 6.2 + TypeScript 5.7 + Tailwind CSS 4.3 + Radix UI + Recharts + `@fontsource/inter` & `gulzar` | `React.lazy` Admin Portal (12 routes) + Blind-User-First Voter Booth (Urdu-first, 5-zone keyboard `ADR-022`, Echo-Safe STT + `Alt+B` Headphone Barge-In, Wake-Word Chatbot) |
+| **AI Brain & Voice (ADR-021 / EVOT-88 / EVOT-94)** | Stateless `ai_assistant` app: Layer-1 `<5 ms` Deterministic Fast-Path + Layer-2 Curated Rules + Layer-3 `gemini-3.5-flash-lite` (`thinkingLevel: MINIMAL`) primary / Local Ollama `qwen2.5:1.5b` (`num_ctx: 4096`) failover + Strict Single-Voice Neural TTS (`ur-PK-UzmaNeural` / `en-GB-SoniaNeural` via `edge-tts`, `v3:` disk cache, 125 pre-warmed clips) + Browser STT / optional `faster-whisper` | Bilingual English + Urdu constrained intent routing (`POST /api/v1/ai/route/`), numbered voice voting, and grounded voice assistant with zero ballot transcript persistence |
+| **Database** | PostgreSQL 16 (`psycopg 3.3.10`) | ACID transactions, partial unique constraints, `BEFORE UPDATE OR DELETE` immutability triggers (`ADR-024`), row locks (`SELECT FOR UPDATE`) |
+| **Biometrics** | WebAuthn / FIDO2 (`webauthn 2.7.0`) | Platform-locked laptop fingerprint sensor enrollment & discoverable/targeted verification |
+| **Ballot Cryptography** | `cryptography 46.0.5` (2048-bit RSA Blind Signatures + Fernet + SHA-256) | Per-constituency unlinkable one-time ballot authorization, minute-bucketed `AnonymousBallot`, SHA-256 ballot hash chain, and 4-Way Conservation Audit |
+| **Async, Cache & Mail** | Redis 7 + Celery 5.6.2 + **Mailpit** | Async CSV validation/promotion, scoped DRF throttles & offline-ready local Email OTP testing (optional SMTP via `.env`) |
+| **Local File Storage** | Docker Local Volume (`PRIVATE_IMPORTS_ROOT` + allowlisted `MEDIA_ROOT`) | Private retention of uploaded CSVs (path + SHA-256, `SUPER_ADMIN+` audited `/download/`) & public allowlisted `party_flags/` and `electoral_symbols/` uploads |
 | **API Schema** | `drf-spectacular` + `django-filter` | OpenAPI 3 / Swagger UI (`/api/docs/`) + standardized filtering |
 | **Containerization** | Docker + Docker Compose | Local stack (`db`, `redis`, `mailpit`, `api`, `celery_worker`) |
 | **Quality & Testing** | `pytest`, `pytest-django`, `factory-boy`, `ruff` | Automated unit, integration, concurrency, and security tests |
@@ -236,3 +236,8 @@ erDiagram
     - Every domain app separates `models.py`, `selectors.py` (read/query/aggregation), `services.py` (atomic write orchestration), `serializers.py` (separate read/write/summary schemas), thin `views.py`, `urls.py`, `permissions.py`, `tasks.py`, and shared `core/` infrastructure (`pagination.py`, `resilience.py`, `middleware.py`, `throttling.py`, `exceptions.py`, `mixins.py`).
     - All list endpoints use `StandardResultsSetPagination` (`count`, `total_pages`, `current_page`, `page_size`, `next`, `previous`, `results`; default 25, max 100) with `DjangoFilterBackend`, `SearchFilter`, and `OrderingFilter`.
     - All Admin Portal graphs (turnout curves, NA/PA vote-share bars, reconciliation charts, import health, security/audit summaries) consume dedicated server-aggregated PostgreSQL summary endpoints (e.g., `GET /api/v1/accounts/dashboard/summary/`, `GET /api/v1/results/elections/<id>/analytics/`) rather than client-side scanning of raw tables.
+14. **Sprint 8 Governance, Maker-Checker Approvals, Conservation Audit & Hardening (`ADR-024`, `EVOT-83`–`EVOT-94`)**:
+    - **`governance.ChangeApprovalRequest`**: 8-type Maker-Checker 4-Eyes queue (`ELECTION_TRANSITION`, `CITIZEN_CREATE`, `CITIZEN_UPDATE`, `CITIZEN_SOFT_DELETE`, `CSV_PROMOTE`, `MASTER_CREATE`, `MASTER_UPDATE`, `MASTER_SOFT_DELETE`) enforcing `SUPER_ADMIN`-only approvals, zero self-approval, `CREATOR_SUPERUSER` exclusion, strict field allowlists, and `202 Accepted` staging for `ELECTION_MANAGER` mutations.
+    - **`elections.EligibleVoterSnapshot` & 4-Way Conservation Audit**: Sealed atomically upon election opening approval; `GET /api/v1/results/elections/<id>/conservation/` verifies `EligibleVoterSnapshot >= VotingParticipation == BallotIssuance == AnonymousBallot == sum(CandidateTally)` plus SHA-256 `AnonymousBallot` hash chain (`previous_ballot_hash` -> `ballot_hash`, minute-bucketed `cast_at`) and PostgreSQL 16 `BEFORE UPDATE OR DELETE` immutability triggers before certification.
+    - **`voters.BlockSerialAssignment` & Soft-Delete Governance**: Composite partial unique `(block_code, serial_number)` (where `is_deleted=False`) + `OneToOneField` to `NadraCitizen`, `SoftDeletableAuditModel` on Tier-C master models, `BiometricCredential.revoked_by`/`revocation_reason`, and mid-election sealed-block NADRA CSV freeze guard (`409 ELECTION_SEALED_BLOCK_FROZEN`).
+    - **Unified AI Router & Single-Voice Neural TTS (`EVOT-88`, `EVOT-94`)**: `POST /api/v1/ai/route/` (`source: "voice_command" | "chat_drawer"`) with `gemini-3.5-flash-lite` primary (`thinkingLevel: MINIMAL`) + local Ollama `qwen2.5:1.5b` (`num_ctx: 4096`) automatic failover; `POST /api/v1/voters/auth/tts/` strict single-voice neural TTS (`ur-PK-UzmaNeural` / `en-GB-SoniaNeural`, `v3:` cache, `125` pre-warmed clips, `15s` timeout, `3` retries, `240/min` throttle, zero `speechSynthesis` fallback).

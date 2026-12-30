@@ -1,27 +1,48 @@
 erDiagram
     AdministrativeUser ||--o{ AdminOTPChallenge : receives
-    AdministrativeUser ||--o{ UserSession : owns
+    AdministrativeUser ||--o{ AdminSession : owns
+    AdministrativeUser ||--o{ AuditEvent : records
+    AdministrativeUser ||--o{ ChangeApprovalRequest : requests_or_reviews
     AdministrativeUser ||--o{ DataImport : uploads
 
-    NadraCitizen ||--o{ BiometricCredential : "enrolled WebAuthn keys"
-    NadraCitizen ||--o{ Voter : "materialized per election"
-    Election ||--o{ Voter : "scoped voters"
+    DataImport ||--o{ ImportStagingRow : stages
+    DataImport ||--o{ ImportRowError : reports
 
+    BlockCode ||--o{ NadraCitizen : locates
+    NadraCitizen ||--|| BlockSerialAssignment : assigned_serial
+    BlockCode ||--o{ BlockSerialAssignment : enforces_unique
+    NadraCitizen ||--o{ BiometricCredential : owns_webauthn
+    NadraCitizen ||--o{ WebAuthnChallenge : verifies
+    NadraCitizen ||--o{ Voter : materialized_per_election
+
+    Election ||--o{ ElectionEvent : logs_transitions
+    Election ||--o{ EligibleVoterSnapshot : seals_count
     Election ||--o{ ElectionConstituency : includes
     Constituency ||--o{ ElectionConstituency : participates
-    BlockCode ||--o{ ElectionBlockMapping : mapped_in
     Election ||--o{ ElectionBlockMapping : defines
-    ElectionConstituency ||--o{ ElectionBlockMapping : "NA and PA target"
+    BlockCode ||--o{ ElectionBlockMapping : maps_na_pa
+    ElectionConstituency ||--o{ ElectionBlockMapping : targets
 
     Election ||--o{ ElectionPollingStation : configures
     PollingStation ||--o{ ElectionPollingStation : participates
-    PollingStationConstituency ||--o{ PollingStationSerialRange : defines
-    Voter }o--|| ElectionPollingStation : "assigned via block and serial"
+    ElectionPollingStation ||--o{ PollingStationConstituency : serves
+    PollingStationConstituency ||--o{ PollingStationSerialRange : allocates
 
-    Voter ||--o{ VotingParticipation : "max 1 NA and 1 PA"
-    Election ||--o{ BallotStyle : defines
-    BallotStyle ||--o{ BallotStyleCandidate : lists
-    ElectionCandidate ||--o{ BallotStyleCandidate : appears_on
+    PoliticalParty ||--o{ ElectoralSymbol : owns_symbol
+    PoliticalParty ||--o{ Candidate : nominates
+    Candidate ||--o{ ElectionCandidate : contests
+    ElectionConstituency ||--o{ ElectionCandidate : lists
+    ElectoralSymbol ||--o{ ElectionCandidate : displays
 
-    BallotStyle ||--o{ AnonymousBallot : "receives (NO VOTER FK)"
-    ElectionCandidate ||--o{ AnonymousBallot : "selected (NO VOTER FK)"
+    Election ||--o{ Voter : scopes
+    Voter ||--o| VoterPollingAssignment : assigned_station
+    Voter ||--o{ VoterSession : authenticates
+    Voter ||--o{ VotingParticipation : consumes_na_pa
+
+    ElectionConstituency ||--o{ ConstituencySigningKey : signs_blind_rsa
+    ElectionConstituency ||--o{ BallotStyle : defines
+    ElectionConstituency ||--o{ BallotIssuance : counts_issued
+    ElectionConstituency ||--o{ AnonymousBallot : stores_no_voter_fk
+    ElectionCandidate ||--o{ AnonymousBallot : receives_no_voter_fk
+    ElectionConstituency ||--o{ CandidateTally : aggregates
+    ElectionConstituency ||--o| ConstituencyResult : certifies
